@@ -16,21 +16,7 @@ Share a URL from Android; a paired Mac opens it in the default browser even if t
 
 Two-minute walkthrough: [docs/follow-one-link.md](docs/follow-one-link.md). Pairing steps: [docs/connect.md](docs/connect.md). Why v1 failed: [docs/v1-retrospective.md](docs/v1-retrospective.md).
 
-## Key numbers
 
-From production Postgres on **2026-10-12** (not fixtures; Prometheus counters reset when API pods restart):
-
-| | |
-|---|---|
-| Pairing chains (users) | 6 |
-| Devices | 13 |
-| Links shared | 8 |
-| Deliveries acked | 4 of 8 (50%) |
-| Pending-pull p95 | ~10 ms (`GET /v1/links/pending` histogram on a live API pod) |
-
-The other 4 deliveries still have `acked_at` NULL: pending on that laptop (not pulled or acked yet, or the agent died before ack). Unacked rows are kept; purge is only acked deliveries older than 30 days.
-
-No formal SLO yet. Grafana Cloud scrapes `/metrics`.
 
 ## How a share travels
 
