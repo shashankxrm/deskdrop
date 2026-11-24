@@ -1,33 +1,23 @@
-:root {
-  color-scheme: light dark;
-  font-family: ui-sans-serif, system-ui, sans-serif;
-  line-height: 1.45;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  color-scheme: dark;
 }
+
 body {
-  margin: 1.5rem auto;
-  max-width: 42rem;
-  padding: 0 1rem;
+  min-height: 100dvh;
+  background: #0c0b0a;
+  color: #f3ece4;
 }
-input,
-button {
-  font: inherit;
-  margin: 0.25rem 0.25rem 0.25rem 0;
+
+::selection {
+  background: color-mix(in srgb, #e8a87c 40%, transparent);
+  color: #f3ece4;
 }
-ul {
-  padding-left: 1.2rem;
-}
-li {
-  margin: 0.4rem 0;
-}
-code {
-  font-size: 0.9em;
-}
-a {
-  color: inherit;
-}
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
+
+:focus-visible {
+  outline: 2px solid #e8a87c;
+  outline-offset: 3px;
 }

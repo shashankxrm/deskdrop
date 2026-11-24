@@ -44,7 +44,7 @@ export async function clearSession(): Promise<void> {
 }
 
 export async function listDevices(): Promise<{ ok: true; devices: Device[] } | { ok: false; status: number; error: string }> {
-  const res = await api("/v1/devices");
+  const res = await api("/v1/devices", { signal: AbortSignal.timeout(4000) });
   const body = await parse(res);
   if (res.status === 401) return { ok: false, status: 401, error: "unauthorized" };
   if (!res.ok) return { ok: false, status: res.status, error: errMsg(body, "failed") };

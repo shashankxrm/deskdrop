@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { DeviceList } from "@/components/DeviceList";
+import { HistoryList } from "@/components/HistoryList";
 import { InviteQR } from "@/components/InviteQR";
 import { PairPanel } from "@/components/PairPanel";
+import { Alert, SectionTitle } from "@/components/Shell";
 import {
   claimWeb,
   clearSession,
@@ -27,19 +29,24 @@ export default function HomePage() {
   const [confirm, setConfirm] = useState("");
 
   const refresh = useCallback(async () => {
-    const d = await listDevices();
-    if (!d.ok) {
-      if (d.status === 401) await clearSession();
+    try {
+      const d = await listDevices();
+      if (!d.ok) {
+        if (d.status === 401) await clearSession();
+        setPhase("pair");
+        setDevices([]);
+        return;
+      }
+      setDevices(d.devices);
+      setPhase("app");
+      try {
+        setLinks(await listHistory());
+      } catch {
+        setLinks([]);
+      }
+    } catch {
       setPhase("pair");
       setDevices([]);
-      return;
-    }
-    setDevices(d.devices);
-    setPhase("app");
-    try {
-      setLinks(await listHistory());
-    } catch {
-      setLinks([]);
     }
   }, []);
 
@@ -123,23 +130,48 @@ export default function HomePage() {
     await refresh();
   }
 
-  if (phase === "loading") return <p>Loading…</p>;
+  if (phase === "loading") {
+    return (
+      <main className="mx-auto flex w-full max-w-5xl flex-1 items-center px-4 py-24 sm:px-6">
+        <p className="animate-fade text-muted">Loading…</p>
+      </main>
+    );
+  }
   if (phase === "pair") {
     return <PairPanel busy={busy} error={error} onStart={() => void startNew()} onJoin={(c) => void join(c)} />;
   }
 
+  const hasLaptop = devices.some((d) => d.type === "laptop");
+
   return (
-    <main>
-      <h1>deskdrop</h1>
-      {error ? <p role="alert">{error}</p> : null}
-      <p className="row">
-        <button type="button" onClick={() => void mintInvite()} disabled={busy}>
-          Add a phone or laptop
-        </button>
-        <button type="button" onClick={() => void logout()}>
-          Sign out
-        </button>
-      </p>
+    <main className="mx-auto w-full max-w-5xl flex-1 animate-rise px-4 py-8 sm:px-6">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted">This pairing’s devices and links. Not the rest of the site.</p>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => void mintInvite()}
+            disabled={busy}
+            className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-bg transition hover:bg-accent-dim disabled:opacity-50"
+          >
+            Add a phone or laptop
+          </button>
+          <button
+            type="button"
+            onClick={() => void logout()}
+            className="rounded-md border border-line px-3 py-2 text-sm text-ink transition hover:border-accent"
+          >
+            Sign out
+          </button>
+        </div>
+      </div>
+
+      {error ? (
+        <div className="mb-6">
+          <Alert>{error}</Alert>
+        </div>
+      ) : null}
+
       {invite ? (
         <InviteQR
           code={invite.code}
@@ -147,30 +179,51 @@ export default function HomePage() {
           expiresAt={invite.expires_at}
         />
       ) : (
-        <p>Tap <strong>Add a phone or laptop</strong> for a QR (phone + Mac). Pair the laptop before you share.</p>
+        <p className="rounded-lg border border-dashed border-line bg-surface/40 px-4 py-5 text-sm text-muted">
+          Tap <strong className="text-ink">Add a phone or laptop</strong> for a QR. Pair the laptop before you share.
+        </p>
       )}
-      <h2>Devices</h2>
-      <DeviceList devices={devices} onRevoke={(id) => void onRevoke(id)} busyId={busyId} />
-      <h2>History</h2>
-      {links.length === 0 ? (
-        <p>No links yet.</p>
-      ) : (
-        <ul>
-          {links.map((l) => (
-            <li key={l.id}>
-              <a href={l.url} target="_blank" rel="noreferrer">
-                {l.title || l.url}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-      <h2>Delete account</h2>
-      <p>Wipes this pairing chain on the server. Type DELETE to confirm.</p>
-      <input aria-label="Type DELETE to confirm" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
-      <button type="button" disabled={busy || confirm !== "DELETE"} onClick={() => void onDelete()}>
-        Delete account
-      </button>
+
+      {!hasLaptop ? (
+        <p className="mt-4 text-sm text-accent">No laptop on this pairing yet — shares will wait until one is paired.</p>
+      ) : null}
+
+      <section className="mt-10">
+        <SectionTitle>Devices</SectionTitle>
+        <div className="mt-4">
+          <DeviceList devices={devices} onRevoke={(id) => void onRevoke(id)} busyId={busyId} />
+        </div>
+      </section>
+
+      <section className="mt-10">
+        <SectionTitle>History</SectionTitle>
+        <p className="mt-1 mb-4 text-sm text-muted">Opened links stay about 30 days after they are delivered.</p>
+        <HistoryList links={links} />
+      </section>
+
+      <section className="mt-12 rounded-lg border border-line bg-surface px-4 py-5">
+        <h2 className="font-display text-lg font-medium text-ink">Delete account</h2>
+        <p className="mt-1 max-w-xl text-sm text-muted">
+          Wipes this pairing chain on the server. Type DELETE to confirm.
+        </p>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <input
+            aria-label="Type DELETE to confirm"
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            placeholder="DELETE"
+            className="w-40 rounded-md border border-line bg-bg px-3 py-2 font-mono text-sm text-ink"
+          />
+          <button
+            type="button"
+            disabled={busy || confirm !== "DELETE"}
+            onClick={() => void onDelete()}
+            className="rounded-md border border-danger/50 px-3 py-2 text-sm text-danger transition hover:bg-danger/10 disabled:opacity-40"
+          >
+            Delete account
+          </button>
+        </div>
+      </section>
     </main>
   );
 }
