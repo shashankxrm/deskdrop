@@ -20,7 +20,7 @@ Labels from the v2 build plan:
 
 deskdrop queues a URL from an Android share until a paired laptop agent pulls it, opens the default browser, and acks. One user is one pairing chain. Production target is a single Always Free Oracle **Ampere** VM (A0 recorded in [terraform.md](components/terraform.md)).
 
-Locally, Docker Compose runs Postgres 16, golang-migrate, and the Go API. The dashboard is `npm run dev` on port 3000 (proxies `/v1`). Production (D4) is single-node k3s on the Ampere VM: Traefik + cert-manager, `https://<duckdns>/` dashboard, `/v1` API, `/metrics` basic-auth. Compose+Caddy was D0 and remains the rollback.
+Locally, Docker Compose runs Postgres 16, golang-migrate, and the Go API. The dashboard is `npm run dev` on port 3000 (proxies `/v1`). Production (D4) is single-node k3s on the Ampere VM: Traefik + cert-manager, `https://deskdrop.duckdns.org/` dashboard, `/v1` API, `/metrics` basic-auth. Compose+Caddy was D0 and remains the rollback.
 
 ## Components
 

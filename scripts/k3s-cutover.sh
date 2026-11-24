@@ -7,7 +7,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 COMPOSE=(docker compose -f "$ROOT/deploy/prod/compose.yaml" --env-file "$ROOT/deploy/prod/.env")
 K=(sudo k3s kubectl)
 NS=deskdrop
-HOST=shashank-dropdesk.duckdns.org
+HOST=deskdrop.duckdns.org
 ENV_FILE="$ROOT/deploy/prod/.env"
 # Pin a GitHub release. update.k3s.io / get.k3s.io are often unreachable from this VM.
 K3S_VERSION="${K3S_VERSION:-v1.37.1+k3s1}"

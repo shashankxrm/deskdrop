@@ -11,7 +11,7 @@
 | Availability domain | not AD-2 (AD-2 returned out of host capacity); copy the AD from instance details |
 | Instance OCID | copy from instance details |
 | Public IPv4 | 137.131.14.30 (ephemeral; private 10.0.0.95) |
-| Public hostname | https://shashank-dropdesk.duckdns.org |
+| Public hostname | https://deskdrop.duckdns.org |
 | Notes | Ubuntu `ubuntu`. SSH wizard key `ssh-key-2026-10-10.key`. Keep Running. **D0:** Compose+Caddy on this VM ([deploy-compose-caddy.md](../runbooks/deploy-compose-caddy.md)). Postgres not published. NSG must allow 80/443. |
 
 D3 Terraform-ifies this shape. D4 (Compose → k3s) runs because outcome is `Ampere`.
@@ -89,7 +89,7 @@ Code: [`infra/`](../../infra/). Shape is locked to **A1 Flex 1 OCPU / 6 GB**. Do
 
 1. Console → Identity → API keys → add PEM (not the SSH key). Save it as `~/.oci/oci_api_key.pem` (the native `oci` backend and the provider both use this path).
 2. Copy [`infra/terraform.tfvars.example`](../../infra/terraform.tfvars.example) → `infra/terraform.tfvars`.
-3. Fill OCIDs from instance / VCN / subnet details. `public_ip` stays `137.131.14.30`. `duckdns_domain` is `shashank-dropdesk`. DuckDNS token from duckdns.org.
+3. Fill OCIDs from instance / VCN / subnet details. `public_ip` stays `137.131.14.30`. `duckdns_domain` is `deskdrop`. DuckDNS token from duckdns.org.
 
 Terraform **>= 1.12** is required (`backend "oci"`). State is native OCI Object Storage, not the S3-compat API.
 
@@ -136,7 +136,7 @@ Attach the new NSG `deskdrop` to the instance VNIC in the console (Terraform doe
 
 ```bash
 terraform plan   # should settle near empty (DuckDNS may refresh)
-curl -sfS https://shashank-dropdesk.duckdns.org/healthz
+curl -sfS https://deskdrop.duckdns.org/healthz
 ssh -i ~/Downloads/ssh-key-2026-10-10.key ubuntu@137.131.14.30 'uname -m'
 ```
 

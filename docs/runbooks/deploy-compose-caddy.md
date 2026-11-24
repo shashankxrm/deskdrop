@@ -69,15 +69,15 @@ Idle reclaim: Oracle may reclaim Always Free VMs that stay under ~20% for 7 days
 
 ```bash
 # crontab -e on the VM (uses the public hostname so traffic hits the NIC):
-*/30 * * * * curl -fsS https://YOUR.duckdns.org/healthz >/dev/null
+*/30 * * * * curl -fsS https://deskdrop.duckdns.org/healthz >/dev/null
 ```
 
 ## 4. Clients
 
-- Dashboard: `https://YOUR.duckdns.org` — **Start a new pairing**, then Pair the phone (Forget first if needed), then **Add a phone or laptop** for the agent.
-- Android API URL: `https://YOUR.duckdns.org`
-- Agent: `/tmp/deskdrop-agent pair -api https://YOUR.duckdns.org -code ABCD-EFGH` then `run` / `install`
-- `/metrics` without auth is 401. With auth: `curl -u scrape:PASSWORD https://YOUR.duckdns.org/metrics`
+- Dashboard: `https://deskdrop.duckdns.org` — **Start a new pairing**, then Pair the phone (Forget first if needed), then **Add a phone or laptop** for the agent.
+- Android API URL: `https://deskdrop.duckdns.org`
+- Agent: `/tmp/deskdrop-agent pair -api https://deskdrop.duckdns.org -code ABCD-EFGH` then `run` / `install`
+- `/metrics` without auth is 401. With auth: `curl -u scrape:PASSWORD https://deskdrop.duckdns.org/metrics`
 
 ## 5. Releases
 

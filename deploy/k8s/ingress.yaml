@@ -18,10 +18,10 @@ spec:
   ingressClassName: traefik
   tls:
     - hosts:
-        - shashank-dropdesk.duckdns.org
+        - deskdrop.duckdns.org
       secretName: deskdrop-tls
   rules:
-    - host: shashank-dropdesk.duckdns.org
+    - host: deskdrop.duckdns.org
       http:
         paths:
           - path: /v1
@@ -65,10 +65,10 @@ spec:
   ingressClassName: traefik
   tls:
     - hosts:
-        - shashank-dropdesk.duckdns.org
+        - deskdrop.duckdns.org
       secretName: deskdrop-tls
   rules:
-    - host: shashank-dropdesk.duckdns.org
+    - host: deskdrop.duckdns.org
       http:
         paths:
           - path: /metrics

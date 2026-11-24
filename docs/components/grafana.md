@@ -27,7 +27,7 @@ Import [deploy/grafana/deskdrop.json](../../deploy/grafana/deskdrop.json):
 Public scrape (optional, basic auth):
 
 ```bash
-curl -u scrape:$METRICS_PASSWORD https://YOUR.duckdns.org/metrics | grep deskdrop_shares_total
+curl -u scrape:$METRICS_PASSWORD https://deskdrop.duckdns.org/metrics | grep deskdrop_shares_total
 ```
 
 Without credentials that URL is 401.

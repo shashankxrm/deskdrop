@@ -8,7 +8,7 @@ Same Ampere VM. Same DuckDNS name. Postgres dump/restore so pairing rows survive
 ssh -i ~/Downloads/ssh-key-2026-10-10.key ubuntu@137.131.14.30
 cd ~/deskdrop
 git pull origin v2
-curl -sfS https://shashank-dropdesk.duckdns.org/healthz
+curl -sfS https://deskdrop.duckdns.org/healthz
 docker compose -f deploy/prod/compose.yaml --env-file deploy/prod/.env exec -T postgres \
   psql -U deskdrop -d deskdrop -c 'SELECT count(*) FROM users;'
 ```
@@ -30,7 +30,7 @@ HTTPS is down from `compose stop` until Traefik has a cert (a few minutes). Agen
 ```bash
 sudo k3s kubectl -n deskdrop get pods
 sudo k3s kubectl -n deskdrop get certificate deskdrop-tls
-curl -sfS https://shashank-dropdesk.duckdns.org/readyz
+curl -sfS https://deskdrop.duckdns.org/readyz
 # Share a YouTube link from the phone; the Mac agent should still open it.
 ```
 
@@ -45,7 +45,7 @@ sudo systemctl stop k3s
 # free 80/443
 cd ~/deskdrop
 docker compose -f deploy/prod/compose.yaml --env-file deploy/prod/.env up -d
-curl -sfS https://shashank-dropdesk.duckdns.org/healthz
+curl -sfS https://deskdrop.duckdns.org/healthz
 ```
 
 That returns to the **pre-cut** Postgres volume (not the k3s PVC). Only use it if cutover failed before you deleted volumes.

@@ -17,7 +17,7 @@ variable "public_ip" {
 
 variable "duckdns_domain" {
   type        = string
-  description = "Subdomain only, e.g. shashank-dropdesk"
+  description = "Subdomain only, e.g. deskdrop"
 }
 
 variable "duckdns_token" {

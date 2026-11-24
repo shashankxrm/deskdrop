@@ -22,7 +22,7 @@ Same VM, k3s, two API replicas, cert-manager ([k3s.md](components/k3s.md)). Per-
 ## Verify
 
 ```bash
-curl -fsS https://YOUR.duckdns.org/healthz
-curl -fsS https://YOUR.duckdns.org/readyz
+curl -fsS https://deskdrop.duckdns.org/healthz
+curl -fsS https://deskdrop.duckdns.org/readyz
 # Grafana: shares / acks / ack rate / p95 — docs/components/grafana.md
 ```

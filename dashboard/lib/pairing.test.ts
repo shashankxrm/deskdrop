@@ -12,8 +12,8 @@ describe("normalizeCode", () => {
   });
   it("qr payload is a connect URL so scanners keep host and code", () => {
     expect(qrPayload("abcd efgh")).toBe("deskdrop:ABCD-EFGH");
-    expect(qrPayload("abcd efgh", "https://shashank-dropdesk.duckdns.org")).toBe(
-      "https://shashank-dropdesk.duckdns.org/connect?code=ABCD-EFGH",
+    expect(qrPayload("abcd efgh", "https://deskdrop.duckdns.org")).toBe(
+      "https://deskdrop.duckdns.org/connect?code=ABCD-EFGH",
     );
   });
 });

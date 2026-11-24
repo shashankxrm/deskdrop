@@ -51,7 +51,7 @@ func run(args []string) int {
 const usage = `deskdrop-agent: pair a Mac as a laptop device, poll pending links, open the default browser, ack.
 
   deskdrop-agent pair [-api URL] [-code CODE] [-name NAME] [-config PATH]
-      default -api is https://shashank-dropdesk.duckdns.org (or DESKDROP_API)
+      default -api is https://deskdrop.duckdns.org (or DESKDROP_API)
   deskdrop-agent invite [-config PATH]
   deskdrop-agent run  [-config PATH] [-once] [-poll 10s] [-open-file PATH]
   deskdrop-agent install [-config PATH]
@@ -65,7 +65,7 @@ func defaultAPI() string {
 	if v := strings.TrimSpace(os.Getenv("DESKDROP_API")); v != "" {
 		return v
 	}
-	return "https://shashank-dropdesk.duckdns.org"
+	return "https://deskdrop.duckdns.org"
 }
 
 func configFlag(fs *flag.FlagSet) *string {

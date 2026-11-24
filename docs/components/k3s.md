@@ -1,6 +1,6 @@
 # k3s (D4)
 
-A0 is **Ampere**, so production moves from Compose+Caddy to **single-node k3s** on the same VM (`137.131.14.30`, `https://shashank-dropdesk.duckdns.org`). Postgres stays ClusterIP-only. Two API replicas. cert-manager issues Let’s Encrypt. Grafana Cloud Alloy scrapes `api.deskdrop.svc:8080` in-cluster.
+A0 is **Ampere**, so production moves from Compose+Caddy to **single-node k3s** on the same VM (`137.131.14.30`, `https://deskdrop.duckdns.org`). Postgres stays ClusterIP-only. Two API replicas. cert-manager issues Let’s Encrypt. Grafana Cloud Alloy scrapes `api.deskdrop.svc:8080` in-cluster.
 
 Manifests: [`deploy/k8s/`](../../deploy/k8s/). Cutover: [`docs/runbooks/migrate-compose-to-k3s.md`](../runbooks/migrate-compose-to-k3s.md). Decision: [ADR 0008](../adr/0008-compose-to-k3s.md).
 
@@ -44,8 +44,8 @@ Expect a few minutes without HTTPS while Compose stops and Traefik binds 80/443.
 ## Verify or demo
 
 ```bash
-curl -sfS https://shashank-dropdesk.duckdns.org/healthz
-curl -sfS https://shashank-dropdesk.duckdns.org/readyz
+curl -sfS https://deskdrop.duckdns.org/healthz
+curl -sfS https://deskdrop.duckdns.org/readyz
 sudo k3s kubectl -n deskdrop get pods
 # all Ready, including api 2/2
 sudo k3s kubectl -n deskdrop get certificate deskdrop-tls

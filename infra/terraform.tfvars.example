@@ -13,7 +13,7 @@ vcn_ocid            = "ocid1.vcn.oc1..example"
 subnet_ocid         = "ocid1.subnet.oc1..example"
 
 public_ip      = "137.131.14.30"
-duckdns_domain = "shashank-dropdesk"
+duckdns_domain = "deskdrop"
 duckdns_token  = "from duckdns.org (never commit)"
 
 # ssh_ingress_cidr = "YOUR.IP.V4.0/32"

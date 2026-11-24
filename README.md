@@ -6,7 +6,7 @@
 
 Share a URL from Android; a paired Mac opens it in the default browser even if the laptop was asleep. No password. One pairing chain is one user.
 
-**Live:** [https://shashank-dropdesk.duckdns.org](https://shashank-dropdesk.duckdns.org) · **Privacy:** [/privacy](https://shashank-dropdesk.duckdns.org/privacy) · [docs/privacy.md](docs/privacy.md)
+**Live:** [https://deskdrop.duckdns.org](https://deskdrop.duckdns.org) · **Privacy:** [/privacy](https://deskdrop.duckdns.org/privacy) · [docs/privacy.md](docs/privacy.md)
 
 ![deskdrop demo](docs/assets/demo.gif)
 
@@ -44,7 +44,7 @@ Download the APK and Mac agent from the **[latest GitHub Release](https://github
 ```bash
 chmod +x deskdrop-agent-darwin-arm64   # or -amd64
 # cd dist && shasum -a 256 -c SHA256SUMS
-# 1. Browser: https://shashank-dropdesk.duckdns.org → Start a new pairing
+# 1. Browser: https://deskdrop.duckdns.org → Start a new pairing
 # 2. Phone: install the APK, scan QR, Pair as phone
 # 3. Same code on the Mac:
 ./deskdrop-agent-darwin-arm64 pair -code ABCD-EFGH

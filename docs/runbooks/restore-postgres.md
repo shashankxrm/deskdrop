@@ -31,7 +31,7 @@ sudo k3s kubectl -n deskdrop scale deploy/api --replicas=0
 gzip -dc /tmp/deskdrop.sql.gz | sudo k3s kubectl -n deskdrop exec -i deploy/postgres -- \
   psql -U deskdrop -d deskdrop -v ON_ERROR_STOP=1
 sudo k3s kubectl -n deskdrop scale deploy/api --replicas=2
-curl -sfS https://shashank-dropdesk.duckdns.org/readyz
+curl -sfS https://deskdrop.duckdns.org/readyz
 ```
 
 Pairing tokens are HMAC of the pepper still in Secret `deskdrop`. Restoring an old dump with a **new** pepper means every device must pair again.
@@ -40,5 +40,5 @@ Pairing tokens are HMAC of the pepper still in Secret `deskdrop`. Restoring an o
 
 ```bash
 ./scripts/pg-restore-drill.sh
-curl -sfS https://shashank-dropdesk.duckdns.org/healthz
+curl -sfS https://deskdrop.duckdns.org/healthz
 ```

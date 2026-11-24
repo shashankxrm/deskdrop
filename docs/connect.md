@@ -1,16 +1,16 @@
 # Connect phone, laptop, and this site
 
-Public beta: **https://shashank-dropdesk.duckdns.org** (start here; README install: [../README.md](../README.md)).
+Public beta: **https://deskdrop.duckdns.org** (start here; README install: [../README.md](../README.md)).
 
 You are pairing three things onto **one chain**. A share only opens on laptops that were already paired **before** you sent the link.
 
 ## Happy path (about one minute)
 
-1. **Computer browser** — open https://shashank-dropdesk.duckdns.org  
+1. **Computer browser** — open https://deskdrop.duckdns.org  
    Tap **Start a new pairing**. A QR appears. It is a normal HTTPS link (`/connect?code=ABCD-EFGH`) so the phone scanner keeps both the site and the code. Codes last ~3 minutes; tap **Add a phone or laptop** for a fresh one.
 
 2. **Phone** — open deskdrop (rebuild if Scan still dumps the host into the code box).  
-   **Scan QR**, then **Pair as phone**. The scan should set API URL to `https://shashank-dropdesk.duckdns.org` and the eight-character code.  
+   **Scan QR**, then **Pair as phone**. The scan should set API URL to `https://deskdrop.duckdns.org` and the eight-character code.  
    If you were paired to localhost before, Scan still works: it replaces the old pairing. You do not have to tap Forget first.
 
 3. **Mac** — same QR/code:

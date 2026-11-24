@@ -63,7 +63,7 @@ tests/e2e/compose_api.sh
 cd dashboard && npx playwright install chromium && npm run test:e2e
 ```
 
-After this file is on `origin/v2`: [Actions](https://github.com/shashankxrm/deskdrop/actions). A PR that breaks a suite must show that job failed. After merge, `curl -sfS https://shashank-dropdesk.duckdns.org/healthz`.
+After this file is on `origin/v2`: [Actions](https://github.com/shashankxrm/deskdrop/actions). A PR that breaks a suite must show that job failed. After merge, `curl -sfS https://deskdrop.duckdns.org/healthz`.
 
 ## Images (D2)
 
