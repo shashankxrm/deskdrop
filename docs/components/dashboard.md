@@ -35,7 +35,7 @@ npm test
 # Vitest: pairing normalize + PairPanel + DeviceList
 
 npm run test:e2e
-# Playwright: Start a new pairing → Devices heading, type web, invite QR
+# Playwright: pairing shell, sign out, history empty + shared link row (phone via API)
 
 npm run dev
 # open http://127.0.0.1:3000

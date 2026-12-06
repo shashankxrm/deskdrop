@@ -41,7 +41,9 @@ Later steps add pairing/delivery tests in the same `go test ./...` invocation.
 
 ## History, account, retention (B5)
 
-`go test ./internal/httpserver/ -run 'TestHistory_|TestAccount_|TestRetention_'` — cursor pages stay stable after a new share, `DELETE /v1/account` leaves zero rows for that user, stamped 31-day-old delivered rows are purged (unacked kept). Same `go test ./...` as CI.
+`go test ./internal/httpserver/ -run 'TestHistory_|TestAccount_|TestRetention_'` — cursor pages stay stable after a new share, history includes `created_by` / `deliveries` and `created_by` filter, `DELETE /v1/account` leaves zero rows for that user, stamped 31-day-old delivered rows are purged (unacked kept). Same `go test ./...` as CI.
+
+`go test ./internal/httpserver/ -run TestAuth_cookieRevokeCurrentWeb` — web session cookie can revoke its own device row (dashboard sign-out contract).
 
 ## CORS and rate limits (B6)
 
@@ -87,7 +89,15 @@ tests/e2e/compose_agent.sh
 
 ## Dashboard (C4)
 
-Vitest + React Testing Library (pairing code + device list). Playwright smoke: Start a new pairing → device list, against local Compose on `:8080`. CI jobs **dashboard** (Vitest + `next build`) and **e2e** (Playwright).
+Vitest + React Testing Library: pairing codes, `format`/`session`/`logout-server`, **DeviceList**, **HistoryList**. Playwright (Compose on `:8080`, dashboard dev on `:3000`):
+
+| Spec | Covers |
+|---|---|
+| `e2e/pair-devices.spec.ts` | Start pairing → Devices + invite QR + Privacy |
+| `e2e/sign-out.spec.ts` | Sign out → pair screen |
+| `e2e/history.spec.ts` | History empty state + tenancy copy; phone claim via API + share → row in UI |
+
+CI jobs **dashboard** (Vitest + `next build`) and **e2e** (Playwright after compose E2E and API restart for pairing limits).
 
 ```bash
 docker compose up --build -d

@@ -80,6 +80,47 @@ func TestAuth_cookieVsBearer(t *testing.T) {
 	}
 }
 
+func TestAuth_cookieRevokeCurrentWeb(t *testing.T) {
+	srv, _ := pairingServer(t)
+	_, _, claim := pairDevice(t, srv, "web")
+	var session *http.Cookie
+	for _, c := range claim.Result().Cookies() {
+		if c.Name == cookieName {
+			session = c
+			break
+		}
+	}
+	if session == nil {
+		t.Fatal("no session cookie")
+	}
+
+	listed := doJSON(t, srv, http.MethodGet, "/v1/devices", "", "", "", session)
+	if listed.Code != http.StatusOK {
+		t.Fatalf("list status=%d", listed.Code)
+	}
+	var wrap struct {
+		Devices []map[string]any `json:"devices"`
+	}
+	if err := json.Unmarshal(listed.Body.Bytes(), &wrap); err != nil {
+		t.Fatal(err)
+	}
+	if len(wrap.Devices) != 1 {
+		t.Fatalf("devices=%d", len(wrap.Devices))
+	}
+	id, _ := wrap.Devices[0]["id"].(string)
+	if id == "" {
+		t.Fatalf("missing id %#v", wrap.Devices[0])
+	}
+
+	rev := doJSON(t, srv, http.MethodDelete, "/v1/devices/"+id, "", "", "", session)
+	if rev.Code != http.StatusNoContent {
+		t.Fatalf("revoke status=%d body=%s", rev.Code, rev.Body.String())
+	}
+	if doJSON(t, srv, http.MethodGet, "/v1/devices", "", "", "", session).Code != http.StatusUnauthorized {
+		t.Fatal("revoked cookie still lists devices")
+	}
+}
+
 func TestAuth_userIdIgnoredOnRename(t *testing.T) {
 	srv, pool := pairingServer(t)
 	tokenA, idA, _ := pairDevice(t, srv, "phone")
