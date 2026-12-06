@@ -91,6 +91,93 @@ func TestHistory_cursorStable(t *testing.T) {
 	}
 }
 
+func TestHistory_senderDeliveriesAndFilter(t *testing.T) {
+	srv, pool := pairingServer(t)
+	phone, phoneID, _ := pairDevice(t, srv, "phone")
+	laptopTok, laptopID := pairExtra(t, srv, phone, "laptop")
+
+	if _, err := pool.Exec(t.Context(), `UPDATE devices SET name = $1 WHERE id = $2`, "Pixel", phoneID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(t.Context(), `UPDATE devices SET name = $1 WHERE id = $2`, "MacBook", laptopID); err != nil {
+		t.Fatal(err)
+	}
+
+	share := doShare(t, srv, phone, "del-1", `{"url":"https://example.com/one","title":"one"}`)
+	if share.Code != http.StatusCreated {
+		t.Fatalf("share status=%d body=%s", share.Code, share.Body.String())
+	}
+	var created struct {
+		ID string `json:"id"`
+	}
+	_ = json.Unmarshal(share.Body.Bytes(), &created)
+	ack := doJSON(t, srv, http.MethodPost, "/v1/links/"+created.ID+"/ack", "", "Bearer "+laptopTok, "")
+	if ack.Code != http.StatusNoContent {
+		t.Fatalf("ack status=%d", ack.Code)
+	}
+
+	unacked := doShare(t, srv, phone, "del-2", `{"url":"https://example.com/two"}`)
+	var created2 struct {
+		ID string `json:"id"`
+	}
+	_ = json.Unmarshal(unacked.Body.Bytes(), &created2)
+	if unacked.Code != http.StatusCreated {
+		t.Fatal("second share")
+	}
+
+	list := doJSON(t, srv, http.MethodGet, "/v1/links?limit=10", "", "Bearer "+phone, "")
+	if list.Code != http.StatusOK {
+		t.Fatalf("list status=%d body=%s", list.Code, list.Body.String())
+	}
+	var wrap struct {
+		Links []map[string]any `json:"links"`
+	}
+	_ = json.Unmarshal(list.Body.Bytes(), &wrap)
+	if len(wrap.Links) < 2 {
+		t.Fatalf("links %#v", wrap.Links)
+	}
+	var ackedRow, pendingRow map[string]any
+	for _, row := range wrap.Links {
+		if row["id"] == created.ID {
+			ackedRow = row
+		}
+		if row["id"] == created2.ID {
+			pendingRow = row
+		}
+	}
+	if ackedRow == nil || pendingRow == nil {
+		t.Fatalf("missing rows %#v", wrap.Links)
+	}
+	by, ok := ackedRow["created_by"].(map[string]any)
+	if !ok || by["name"] != "Pixel" {
+		t.Fatalf("created_by acked %#v", ackedRow["created_by"])
+	}
+	del, ok := ackedRow["deliveries"].([]any)
+	if !ok || len(del) != 1 {
+		t.Fatalf("deliveries acked %#v", ackedRow["deliveries"])
+	}
+	d0 := del[0].(map[string]any)
+	if d0["name"] != "MacBook" || d0["acked_at"] == nil {
+		t.Fatalf("acked delivery %#v", d0)
+	}
+	pendDel, ok := pendingRow["deliveries"].([]any)
+	if !ok || len(pendDel) != 1 {
+		t.Fatalf("pending deliveries %#v", pendingRow["deliveries"])
+	}
+	if pendDel[0].(map[string]any)["acked_at"] != nil {
+		t.Fatal("pending should not be acked")
+	}
+
+	filtered := doJSON(t, srv, http.MethodGet, "/v1/links?created_by="+phoneID, "", "Bearer "+phone, "")
+	_ = json.Unmarshal(filtered.Body.Bytes(), &wrap)
+	if len(wrap.Links) != 2 {
+		t.Fatalf("filter count=%d", len(wrap.Links))
+	}
+	if doJSON(t, srv, http.MethodGet, "/v1/links?created_by=not-uuid", "", "Bearer "+phone, "").Code != http.StatusBadRequest {
+		t.Fatal("bad created_by")
+	}
+}
+
 func TestAccount_deleteLeavesZeroRows(t *testing.T) {
 	srv, pool := pairingServer(t)
 	phone, _, _ := pairDevice(t, srv, "phone")

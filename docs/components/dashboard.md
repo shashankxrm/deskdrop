@@ -11,6 +11,7 @@ Locally the dashboard is `http://127.0.0.1:3000` and proxies `/v1` to the Compos
 - Unpair (`DELETE /v1/devices/{id}`) on a laptop row: the agent’s next poll is 401.
 - Rename devices (`PATCH /v1/devices/{id}`) from the dashboard device cards; **This browser** marks the current web session; **last seen** updates on each authed API call.
 - Invite QR shows a countdown; **Get a new code** when the pairing code expires (~3 minutes).
+- History shows **From** sender, delivery status (opened / waiting on a laptop), **Load more**, and filter chips per phone.
 - Delete account wipes the chain and clears the cookie.
 
 ## Failure modes

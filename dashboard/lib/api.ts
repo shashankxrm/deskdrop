@@ -7,11 +7,31 @@ export type Device = {
   current?: boolean;
 };
 
+export type HistoryDelivery = {
+  device_id: string;
+  name: string;
+  type: string;
+  acked_at?: string;
+};
+
+export type HistorySender = {
+  id: string;
+  name: string;
+  type: string;
+};
+
 export type HistoryLink = {
   id: string;
   url: string;
   title?: string;
   created_at: string;
+  created_by?: HistorySender;
+  deliveries?: HistoryDelivery[];
+};
+
+export type HistoryPage = {
+  links: HistoryLink[];
+  next_cursor?: string;
 };
 
 async function parse(res: Response): Promise<unknown> {
@@ -92,11 +112,20 @@ export async function revokeDevice(id: string): Promise<void> {
   }
 }
 
-export async function listHistory(): Promise<HistoryLink[]> {
-  const res = await api("/v1/links?limit=20");
+export async function listHistory(opts?: {
+  limit?: number;
+  cursor?: string;
+  createdBy?: string;
+}): Promise<HistoryPage> {
+  const q = new URLSearchParams();
+  q.set("limit", String(opts?.limit ?? 20));
+  if (opts?.cursor) q.set("cursor", opts.cursor);
+  if (opts?.createdBy) q.set("created_by", opts.createdBy);
+  const res = await api(`/v1/links?${q.toString()}`);
   const body = await parse(res);
   if (!res.ok) throw new Error(errMsg(body, "history failed"));
-  return (body as { links?: HistoryLink[] }).links ?? [];
+  const page = body as HistoryPage;
+  return { links: page.links ?? [], next_cursor: page.next_cursor };
 }
 
 export async function deleteAccount(): Promise<void> {

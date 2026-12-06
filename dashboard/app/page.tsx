@@ -18,6 +18,7 @@ import {
   type Device,
   type HistoryLink,
 } from "@/lib/api";
+import { deviceLabel } from "@/lib/format";
 
 export default function HomePage() {
   const [phase, setPhase] = useState<"loading" | "pair" | "app">("loading");
@@ -29,6 +30,18 @@ export default function HomePage() {
   const [busyId, setBusyId] = useState("");
   const [renamingId, setRenamingId] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [historyFilter, setHistoryFilter] = useState("");
+  const [historyNext, setHistoryNext] = useState<string | undefined>();
+  const [historyMoreBusy, setHistoryMoreBusy] = useState(false);
+
+  const loadHistoryPage = useCallback(async (filter: string, cursor?: string, append = false) => {
+    const page = await listHistory({
+      createdBy: filter || undefined,
+      cursor,
+    });
+    setLinks((prev) => (append ? [...prev, ...page.links] : page.links));
+    setHistoryNext(page.next_cursor);
+  }, []);
 
   const refresh = useCallback(async () => {
     try {
@@ -42,15 +55,44 @@ export default function HomePage() {
       setDevices(d.devices);
       setPhase("app");
       try {
-        setLinks(await listHistory());
+        await loadHistoryPage(historyFilter);
       } catch {
         setLinks([]);
+        setHistoryNext(undefined);
       }
     } catch {
       setPhase("pair");
       setDevices([]);
     }
-  }, []);
+  }, [historyFilter, loadHistoryPage]);
+
+  async function onHistoryFilter(next: string) {
+    setHistoryFilter(next);
+    setHistoryMoreBusy(true);
+    setError("");
+    try {
+      await loadHistoryPage(next);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "failed");
+      setLinks([]);
+      setHistoryNext(undefined);
+    } finally {
+      setHistoryMoreBusy(false);
+    }
+  }
+
+  async function loadMoreHistory() {
+    if (!historyNext) return;
+    setHistoryMoreBusy(true);
+    setError("");
+    try {
+      await loadHistoryPage(historyFilter, historyNext, true);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "failed");
+    } finally {
+      setHistoryMoreBusy(false);
+    }
+  }
 
   useEffect(() => {
     void refresh();
@@ -220,8 +262,43 @@ export default function HomePage() {
 
       <section className="mt-10">
         <SectionTitle>History</SectionTitle>
-        <p className="mt-1 mb-4 text-sm text-muted">Opened links stay about 30 days after they are delivered.</p>
-        <HistoryList links={links} />
+        <p className="mt-1 text-sm text-muted">
+          Every device on this pairing sees the same list — not other users on deskdrop. Delivered links purge
+          about 30 days after they are opened on a laptop.
+        </p>
+        {devices.some((d) => d.type === "phone") ? (
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={historyMoreBusy}
+              onClick={() => void onHistoryFilter("")}
+              className={`rounded-full px-3 py-1 text-xs ${historyFilter === "" ? "bg-accent text-bg" : "border border-line text-muted"}`}
+            >
+              All
+            </button>
+            {devices
+              .filter((d) => d.type === "phone")
+              .map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  disabled={historyMoreBusy}
+                  onClick={() => void onHistoryFilter(d.id)}
+                  className={`rounded-full px-3 py-1 text-xs ${historyFilter === d.id ? "bg-accent text-bg" : "border border-line text-muted"}`}
+                >
+                  From {deviceLabel(d.name, d.type)}
+                </button>
+              ))}
+          </div>
+        ) : null}
+        <div className="mt-4">
+          <HistoryList
+            links={links}
+            hasMore={Boolean(historyNext)}
+            busyMore={historyMoreBusy}
+            onLoadMore={() => void loadMoreHistory()}
+          />
+        </div>
       </section>
 
       <section className="mt-12 rounded-lg border border-line bg-surface px-4 py-5">

@@ -13,7 +13,7 @@ Share writes one `links` row and fans out `link_deliveries` to **currently paire
 | Method | Path | Who |
 |---|---|---|
 | POST | `/v1/links` | any authed device; `Idempotency-Key` required; body `{url, title?}` (`userId` ignored) |
-| GET | `/v1/links` | any authed device; `limit` (1–100, default 20) and `cursor` |
+| GET | `/v1/links` | any authed device; `limit` (1–100, default 20), `cursor`, optional `created_by` (sender device UUID) |
 | GET | `/v1/links/pending` | **laptop** only |
 | POST | `/v1/links/{id}/ack` | **laptop** that has a delivery row |
 
@@ -39,6 +39,9 @@ Share writes one `links` row and fans out `link_deliveries` to **currently paire
 | Second ack | 204, still one `acked_at` |
 | Bad `limit` or `cursor` | 400 |
 | History next page | `next_cursor` omitted on the last page |
+| Bad `created_by` | 400 |
+
+Each history link includes `created_by` (`id`, `name`, `type` when known) and `deliveries` (`device_id`, `name`, `type`, `acked_at` when opened on that laptop). Empty `deliveries` means no laptop was paired at share time.
 
 ## Verify or demo
 

@@ -35,6 +35,38 @@ export function inviteSecondsLeft(expiresAt: string, now = Date.now()): number {
   return Math.max(0, Math.floor((end - now) / 1000));
 }
 
+export type DeliveryLike = {
+  name: string;
+  type: string;
+  acked_at?: string;
+};
+
+export function deliveryStatus(deliveries: DeliveryLike[] | undefined): string {
+  const rows = deliveries ?? [];
+  if (rows.length === 0) return "No laptop was paired when shared";
+  const pending = rows.filter((d) => !d.acked_at);
+  const acked = rows.filter((d) => d.acked_at);
+  if (pending.length === 0) {
+    if (acked.length === 1) {
+      return `Opened on ${deviceLabel(acked[0].name, acked[0].type)}`;
+    }
+    return `Opened on ${acked.length} laptops`;
+  }
+  if (acked.length === 0) {
+    if (pending.length === 1) {
+      return `Waiting on ${deviceLabel(pending[0].name, pending[0].type)}`;
+    }
+    return `Waiting on ${pending.length} laptops`;
+  }
+  const names = pending.map((d) => deviceLabel(d.name, d.type)).join(", ");
+  return `Opened on ${acked.length}; waiting on ${names}`;
+}
+
+export function senderLabel(sender: { name?: string; type?: string } | undefined): string {
+  if (!sender) return "Unknown sender";
+  return deviceLabel(sender.name ?? "", sender.type ?? "");
+}
+
 export function hostOf(url: string): string {
   try {
     return new URL(url).host;
