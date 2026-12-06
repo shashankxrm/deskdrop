@@ -35,7 +35,7 @@ npm test
 # Vitest: pairing normalize + PairPanel + DeviceList
 
 npm run test:e2e
-# Playwright: pairing shell, sign out, history empty + shared link row (phone via API)
+# Playwright: pairing shell; history empty + shared link row + sign out (phone via API)
 
 npm run dev
 # open http://127.0.0.1:3000

@@ -94,8 +94,7 @@ Vitest + React Testing Library: pairing codes, `format`/`session`/`logout-server
 | Spec | Covers |
 |---|---|
 | `e2e/pair-devices.spec.ts` | Start pairing → Devices + invite QR + Privacy |
-| `e2e/sign-out.spec.ts` | Sign out → pair screen |
-| `e2e/history.spec.ts` | History empty state + tenancy copy; phone claim via API + share → row in UI |
+| `e2e/history.spec.ts` | History empty + share row; sign out → pair screen (one pairing per spec — rate limit) |
 
 CI jobs **dashboard** (Vitest + `next build`) and **e2e** (Playwright after compose E2E and API restart for pairing limits).
 

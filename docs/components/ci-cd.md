@@ -18,7 +18,7 @@ Every push and pull request to `v2` runs a secrets audit, Go, dashboard Vitest/b
 | `dashboard` | `npx vitest run --coverage` (text-summary) and `npm run build`; statements % on `$GITHUB_STEP_SUMMARY` |
 | `android` | `./gradlew :app:testDebugUnitTest` |
 | `agent` | `go build ./cmd/agent` |
-| `e2e` | `docker compose up --build -d`, `tests/e2e/compose_api.sh` (includes agent), Playwright (`pair-devices`, `sign-out`, `history`) |
+| `e2e` | `docker compose up --build -d`, `tests/e2e/compose_api.sh` (includes agent), Playwright (`pair-devices`, `history` incl. sign out) |
 | `images` | distroless/non-root API + dashboard on **`ubuntu-24.04-arm`**; `scripts/check-images.sh`; push **linux/arm64** `ghcr.io/<owner>/deskdrop/{api,dashboard}:v2` (Ampere). No QEMU. |
 | `deploy` | push to `v2` only; rsync; if k3s: `kubectl apply -k deploy/k8s` + Ingress + rollout; else Compose `up --build -d`; `curl /healthz` |
 
