@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deviceLabel, hostOf } from "./format";
+import { deviceLabel, formatLastSeen, hostOf, inviteSecondsLeft } from "./format";
 
 describe("deviceLabel", () => {
   it("keeps a given name", () => {
@@ -13,5 +13,19 @@ describe("deviceLabel", () => {
 describe("hostOf", () => {
   it("parses a host", () => {
     expect(hostOf("https://example.com/x")).toBe("example.com");
+  });
+});
+
+describe("inviteSecondsLeft", () => {
+  it("counts down to zero", () => {
+    const now = Date.parse("2026-01-01T00:00:00Z");
+    expect(inviteSecondsLeft("2026-01-01T00:03:00Z", now)).toBe(180);
+    expect(inviteSecondsLeft("2026-01-01T00:00:00Z", now)).toBe(0);
+  });
+});
+
+describe("formatLastSeen", () => {
+  it("handles missing", () => {
+    expect(formatLastSeen(undefined)).toBe("Not seen yet");
   });
 });

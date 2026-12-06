@@ -4,6 +4,7 @@ export type Device = {
   type: string;
   created_at: string;
   last_seen_at?: string;
+  current?: boolean;
 };
 
 export type HistoryLink = {
@@ -70,6 +71,17 @@ export async function claimWeb(code: string, name: string): Promise<void> {
   });
   const body = await parse(res);
   if (!res.ok) throw new Error(errMsg(body, `claim ${res.status}`));
+}
+
+export async function renameDevice(id: string, name: string): Promise<void> {
+  const res = await api(`/v1/devices/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ name }),
+  });
+  if (!res.ok && res.status !== 204) {
+    const body = await parse(res);
+    throw new Error(errMsg(body, `rename ${res.status}`));
+  }
 }
 
 export async function revokeDevice(id: string): Promise<void> {

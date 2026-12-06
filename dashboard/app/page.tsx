@@ -13,6 +13,7 @@ import {
   deleteAccount,
   listDevices,
   listHistory,
+  renameDevice,
   revokeDevice,
   type Device,
   type HistoryLink,
@@ -26,6 +27,7 @@ export default function HomePage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [busyId, setBusyId] = useState("");
+  const [renamingId, setRenamingId] = useState("");
   const [confirm, setConfirm] = useState("");
 
   const refresh = useCallback(async () => {
@@ -93,6 +95,19 @@ export default function HomePage() {
       setError(e instanceof Error ? e.message : "failed");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function onRename(id: string, name: string) {
+    setRenamingId(id);
+    setError("");
+    try {
+      await renameDevice(id, name);
+      await refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "failed");
+    } finally {
+      setRenamingId("");
     }
   }
 
@@ -177,6 +192,8 @@ export default function HomePage() {
           code={invite.code}
           origin={typeof window !== "undefined" ? window.location.origin : ""}
           expiresAt={invite.expires_at}
+          busyNewCode={busy}
+          onNewCode={() => void mintInvite()}
         />
       ) : (
         <p className="rounded-lg border border-dashed border-line bg-surface/40 px-4 py-5 text-sm text-muted">
@@ -191,7 +208,13 @@ export default function HomePage() {
       <section className="mt-10">
         <SectionTitle>Devices</SectionTitle>
         <div className="mt-4">
-          <DeviceList devices={devices} onRevoke={(id) => void onRevoke(id)} busyId={busyId} />
+          <DeviceList
+            devices={devices}
+            onRevoke={(id) => void onRevoke(id)}
+            onRename={(id, name) => void onRename(id, name)}
+            busyId={busyId}
+            renamingId={renamingId}
+          />
         </div>
       </section>
 

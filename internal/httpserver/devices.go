@@ -52,6 +52,9 @@ func (s *Server) listDevices(w http.ResponseWriter, r *http.Request) {
 			"type":       typ,
 			"created_at": created.UTC().Format(time.RFC3339),
 		}
+		if id == d.ID {
+			item["current"] = true
+		}
 		if lastSeen != nil {
 			item["last_seen_at"] = lastSeen.UTC().Format(time.RFC3339)
 		}

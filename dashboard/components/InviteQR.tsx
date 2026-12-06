@@ -1,17 +1,37 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { inviteSecondsLeft } from "@/lib/format";
 import { qrPayload } from "@/lib/pairing";
 
 type Props = {
   code: string;
   origin?: string;
   expiresAt?: string;
+  onNewCode?: () => void;
+  busyNewCode?: boolean;
 };
 
-export function InviteQR({ code, origin = "", expiresAt }: Props) {
+function formatCountdown(sec: number): string {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}:${s.toString().padStart(2, "0")}`;
+}
+
+export function InviteQR({ code, origin = "", expiresAt, onNewCode, busyNewCode }: Props) {
   const [src, setSrc] = useState("");
+  const [left, setLeft] = useState(() => (expiresAt ? inviteSecondsLeft(expiresAt) : 0));
   const payload = qrPayload(code, origin);
+  const expired = expiresAt ? left <= 0 : false;
+
+  useEffect(() => {
+    if (!expiresAt) return;
+    const tick = () => setLeft(inviteSecondsLeft(expiresAt));
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [expiresAt]);
+
   useEffect(() => {
     let cancelled = false;
     import("qrcode").then((QR) =>
@@ -27,8 +47,11 @@ export function InviteQR({ code, origin = "", expiresAt }: Props) {
       cancelled = true;
     };
   }, [payload]);
+
   return (
-    <figure className="overflow-hidden rounded-lg border border-line bg-surface">
+    <figure
+      className={`overflow-hidden rounded-lg border bg-surface ${expired ? "border-dashed border-muted opacity-90" : "border-line"}`}
+    >
       <div className="flex flex-col items-center gap-4 p-5 sm:flex-row sm:items-start">
         {src ? (
           <img
@@ -36,7 +59,7 @@ export function InviteQR({ code, origin = "", expiresAt }: Props) {
             width={176}
             height={176}
             alt={`QR for ${code}`}
-            className="size-44 rounded-md bg-ink"
+            className={`size-44 rounded-md bg-ink ${expired ? "grayscale" : ""}`}
           />
         ) : (
           <p className="flex size-44 items-center justify-center rounded-md bg-ink text-sm text-bg">QR…</p>
@@ -47,14 +70,28 @@ export function InviteQR({ code, origin = "", expiresAt }: Props) {
             {code}
           </code>
           {expiresAt ? (
-            <p className="mt-2 text-xs text-muted">Expires {new Date(expiresAt).toLocaleTimeString()}</p>
+            <p className={`mt-2 text-sm ${expired ? "text-danger" : "text-muted"}`}>
+              {expired ? "Code expired — mint a new one." : <>Expires in {formatCountdown(left)}</>}
+            </p>
           ) : null}
-          <ol className="mt-4 space-y-2 text-sm leading-relaxed text-muted">
-            <li>
-              Phone: scan this QR, then <strong className="text-ink">Pair as phone</strong>.
-            </li>
-            <li>Mac: pair with the same code, then run the agent.</li>
-          </ol>
+          {expired && onNewCode ? (
+            <button
+              type="button"
+              disabled={busyNewCode}
+              onClick={onNewCode}
+              className="mt-3 rounded-md bg-accent px-3 py-2 text-sm font-medium text-bg transition hover:bg-accent-dim disabled:opacity-50"
+            >
+              Get a new code
+            </button>
+          ) : null}
+          {!expired ? (
+            <ol className="mt-4 space-y-2 text-sm leading-relaxed text-muted">
+              <li>
+                Phone: scan this QR, then <strong className="text-ink">Pair as phone</strong>.
+              </li>
+              <li>Mac: pair with the same code, then run the agent.</li>
+            </ol>
+          ) : null}
           <details className="mt-3 text-sm text-muted">
             <summary className="cursor-pointer text-ink">Mac commands</summary>
             <pre className="mt-2 overflow-x-auto rounded-md bg-bg p-3 font-mono text-xs text-ink">

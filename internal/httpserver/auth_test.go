@@ -23,6 +23,9 @@ func TestAuth_bearerListRenameRevoke(t *testing.T) {
 	if len(wrap.Devices) != 1 {
 		t.Fatalf("devices=%d", len(wrap.Devices))
 	}
+	if cur, _ := wrap.Devices[0]["current"].(bool); !cur {
+		t.Fatalf("list should mark current device: %#v", wrap.Devices[0])
+	}
 
 	ren := doJSON(t, srv, http.MethodPatch, "/v1/devices/"+id, "", "Bearer "+token,
 		`{"name":"kitchen mac","userId":"attacker-user"}`)

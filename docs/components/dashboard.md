@@ -9,6 +9,8 @@ Locally the dashboard is `http://127.0.0.1:3000` and proxies `/v1` to the Compos
 - Start a new pairing: bootstrap code, immediately claim it as `web`, then mint a **second** code + QR. Phone and Mac both claim that same QR until it expires (~3 minutes). The first code is already spent by the dashboard.
 - Join: paste a code minted by an already-paired device.
 - Unpair (`DELETE /v1/devices/{id}`) on a laptop row: the agent’s next poll is 401.
+- Rename devices (`PATCH /v1/devices/{id}`) from the dashboard device cards; **This browser** marks the current web session; **last seen** updates on each authed API call.
+- Invite QR shows a countdown; **Get a new code** when the pairing code expires (~3 minutes).
 - Delete account wipes the chain and clears the cookie.
 
 ## Failure modes
