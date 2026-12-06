@@ -18,6 +18,7 @@ test("history empty state, tenancy copy, and shared link row", async ({ page }) 
 
   await page.reload();
   await expect(page.getByRole("heading", { name: /^devices$/i })).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByRole("link", { name: /playwright history link/i })).toBeVisible();
-  await expect(page.getByText(/from e2e phone/i)).toBeVisible();
+  const row = page.getByRole("link", { name: /playwright history link/i });
+  await expect(row).toBeVisible();
+  await expect(row).toContainText(/from e2e phone/i);
 });
