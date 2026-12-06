@@ -75,11 +75,7 @@ class PairActivity : AppCompatActivity() {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("$base/privacy")))
         }
         findViewById<Button>(R.id.sendLink).setOnClickListener { sendFromBox() }
-        unpair.setOnClickListener {
-            store.clear()
-            renderPaired()
-            status.text = "Forgot local token. Server device row is unchanged until revoke."
-        }
+        unpair.setOnClickListener { forgetDevice() }
         renderPaired()
     }
 
@@ -182,6 +178,45 @@ class PairActivity : AppCompatActivity() {
                 }
             } catch (e: IOException) {
                 main.post { status.text = "Network error: ${e.message}" }
+            }
+        }
+    }
+
+    private fun forgetDevice() {
+        if (!store.isPaired) {
+            store.clear()
+            renderPaired()
+            return
+        }
+        val base = store.baseUrl
+        val token = store.token
+        val deviceId = store.deviceId
+        unpair.isEnabled = false
+        status.text = getString(R.string.unpairing)
+        io.execute {
+            var revoked = false
+            try {
+                val code = DeskdropApi().revokeDevice(base, token, deviceId)
+                revoked = code == 204 || code == 404
+                if (!revoked) {
+                    main.post {
+                        unpair.isEnabled = true
+                        status.text = getString(R.string.unpair_failed, code)
+                    }
+                    return@execute
+                }
+            } catch (e: IOException) {
+                main.post {
+                    unpair.isEnabled = true
+                    status.text = getString(R.string.unpair_network, e.message ?: "")
+                }
+                return@execute
+            }
+            main.post {
+                store.clear()
+                renderPaired()
+                status.text = getString(R.string.unpaired)
+                Toast.makeText(this, R.string.unpaired, Toast.LENGTH_SHORT).show()
             }
         }
     }

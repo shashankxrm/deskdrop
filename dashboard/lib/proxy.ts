@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { stripClaimToken } from "./pairing";
-import { sessionCookieAttrs, sessionCookieName, tokenFromClaimBody } from "./session";
+import { sessionCookieName, sessionCookieOptions, tokenFromClaimBody } from "./session";
 
 const hopByHop = new Set([
   "connection",
@@ -51,7 +51,7 @@ export async function proxyToAPI(req: Request, path: string[]): Promise<Response
     const res = NextResponse.json(stripClaimToken(body), { status: upstream.status, headers: outHeaders });
     const token = tokenFromClaimBody(body);
     if (upstream.ok && token) {
-      res.cookies.set(sessionCookieName, token, sessionCookieAttrs);
+      res.cookies.set(sessionCookieName, token, sessionCookieOptions());
     } else {
       const cookies = typeof upstream.headers.getSetCookie === "function" ? upstream.headers.getSetCookie() : [];
       for (const c of cookies) res.headers.append("Set-Cookie", c);

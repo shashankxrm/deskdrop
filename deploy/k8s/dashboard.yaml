@@ -48,6 +48,10 @@ spec:
               value: "3000"
             - name: NODE_ENV
               value: production
+            - name: COOKIE_SECURE
+              value: "true"
+            - name: API_BASE
+              value: "http://api.deskdrop.svc.cluster.local:8080"
           readinessProbe:
             httpGet:
               path: /

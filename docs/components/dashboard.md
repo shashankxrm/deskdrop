@@ -12,7 +12,9 @@ Locally the dashboard is `http://127.0.0.1:3000` and proxies `/v1` to the Compos
 - Rename devices (`PATCH /v1/devices/{id}`) from the dashboard device cards; **This browser** marks the current web session; **last seen** updates on each authed API call.
 - Invite QR shows a countdown; **Get a new code** when the pairing code expires (~3 minutes).
 - History shows **From** sender, delivery status (opened / waiting on a laptop), **Load more**, and filter chips per phone.
+- **Sign out** revokes this browser’s device row (`DELETE /v1/devices/{id}`) and clears the cookie — the row disappears for everyone on the chain. Unpair **This browser** does the same.
 - Delete account wipes the chain and clears the cookie.
+- Production sets dashboard `COOKIE_SECURE=true` so the proxy session cookie is `Secure` over HTTPS.
 
 ## Failure modes
 

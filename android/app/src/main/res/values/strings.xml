@@ -10,6 +10,10 @@
     <string name="scan_qr">Scan QR</string>
     <string name="pair">Pair as phone</string>
     <string name="unpair">Forget this device</string>
+    <string name="unpairing">Revoking this phone on the server…</string>
+    <string name="unpaired">Forgotten. Pair again with a new QR.</string>
+    <string name="unpair_failed">Could not revoke on server (HTTP %1$d). This phone is still paired there.</string>
+    <string name="unpair_network">Network error: %1$s</string>
     <string name="paired">Paired. Token is on-device only.</string>
     <string name="need_url">Set the API URL (https://deskdrop.duckdns.org).</string>
     <string name="need_code">Paste or scan a pairing code.</string>

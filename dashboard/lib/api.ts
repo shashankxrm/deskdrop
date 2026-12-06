@@ -61,6 +61,15 @@ export async function api(path: string, init: RequestInit = {}): Promise<Respons
 }
 
 export async function clearSession(): Promise<void> {
+  try {
+    const d = await listDevices();
+    if (d.ok) {
+      const me = d.devices.find((x) => x.current);
+      if (me) await revokeDevice(me.id);
+    }
+  } catch {
+    /* still clear cookie */
+  }
   await fetch("/logout", { method: "POST", credentials: "include" });
 }
 

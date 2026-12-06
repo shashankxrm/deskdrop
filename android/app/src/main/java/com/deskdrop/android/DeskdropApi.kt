@@ -50,6 +50,25 @@ open class DeskdropApi(
         }
     }
 
+    open fun revokeDevice(baseUrl: String, token: String, deviceId: String): Int {
+        val root = baseUrl.trim().trimEnd('/')
+        val id = deviceId.trim()
+        if (id.isEmpty()) return 400
+        val uri = URI.create("$root/v1/devices/$id")
+        val conn = (uri.toURL().openConnection() as HttpURLConnection).apply {
+            requestMethod = "DELETE"
+            connectTimeout = connectMs
+            readTimeout = readMs
+            setRequestProperty("Accept", "application/json")
+            setRequestProperty("Authorization", "Bearer $token")
+        }
+        try {
+            return conn.responseCode
+        } finally {
+            conn.disconnect()
+        }
+    }
+
     open fun share(
         baseUrl: String,
         token: String,

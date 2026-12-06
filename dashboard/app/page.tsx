@@ -154,10 +154,12 @@ export default function HomePage() {
   }
 
   async function onRevoke(id: string) {
+    const wasThisBrowser = devices.find((d) => d.id === id)?.current;
     setBusyId(id);
     setError("");
     try {
       await revokeDevice(id);
+      if (wasThisBrowser) await clearSession();
       await refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "failed");
@@ -182,7 +184,7 @@ export default function HomePage() {
   }
 
   async function logout() {
-    await fetch("/logout", { method: "POST", credentials: "include" });
+    await clearSession();
     setInvite(null);
     await refresh();
   }
