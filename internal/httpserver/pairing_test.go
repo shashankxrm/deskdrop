@@ -260,6 +260,83 @@ func TestPairing_webOmitsTokenSetsCookie(t *testing.T) {
 	}
 }
 
+func claimOnChain(t *testing.T, srv http.Handler, authToken, typ string) (deviceID string) {
+	t.Helper()
+	cre := doJSON(t, srv, http.MethodPost, "/v1/pairings", "", "Bearer "+authToken, "")
+	if cre.Code != http.StatusCreated {
+		t.Fatalf("create status=%d body=%s", cre.Code, cre.Body.String())
+	}
+	var c struct {
+		Code string `json:"code"`
+	}
+	if err := json.Unmarshal(cre.Body.Bytes(), &c); err != nil {
+		t.Fatal(err)
+	}
+	rec := doJSON(t, srv, http.MethodPost, "/v1/pairings/claim", "", "",
+		`{"code":"`+c.Code+`","type":"`+typ+`"}`)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("claim type=%s status=%d body=%s", typ, rec.Code, rec.Body.String())
+	}
+	var cl struct {
+		DeviceID string `json:"device_id"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &cl); err != nil {
+		t.Fatal(err)
+	}
+	return cl.DeviceID
+}
+
+func TestPairing_liveDeviceCap(t *testing.T) {
+	srv, _ := pairingServer(t)
+	token, firstID, _ := pairDevice(t, srv, "phone")
+	deviceIDs := []string{firstID}
+	types := []string{"laptop", "web", "phone", "laptop", "web", "phone", "laptop"}
+	for _, typ := range types {
+		deviceIDs = append(deviceIDs, claimOnChain(t, srv, token, typ))
+	}
+	if len(deviceIDs) != maxLiveDevices {
+		t.Fatalf("setup: live devices=%d want %d", len(deviceIDs), maxLiveDevices)
+	}
+
+	cre := doJSON(t, srv, http.MethodPost, "/v1/pairings", "", "Bearer "+token, "")
+	var c struct {
+		Code string `json:"code"`
+	}
+	if err := json.Unmarshal(cre.Body.Bytes(), &c); err != nil {
+		t.Fatal(err)
+	}
+	ninth := doJSON(t, srv, http.MethodPost, "/v1/pairings/claim", "", "",
+		`{"code":"`+c.Code+`","type":"laptop"}`)
+	if ninth.Code != http.StatusConflict {
+		t.Fatalf("9th claim status=%d want 409 body=%s", ninth.Code, ninth.Body.String())
+	}
+	if !strings.Contains(ninth.Body.String(), "device limit") {
+		t.Fatalf("body=%s", ninth.Body.String())
+	}
+
+	rev := doJSON(t, srv, http.MethodDelete, "/v1/devices/"+deviceIDs[1], "", "Bearer "+token, "")
+	if rev.Code != http.StatusNoContent {
+		t.Fatalf("revoke status=%d body=%s", rev.Code, rev.Body.String())
+	}
+	afterRevoke := doJSON(t, srv, http.MethodPost, "/v1/pairings/claim", "", "",
+		`{"code":"`+c.Code+`","type":"laptop"}`)
+	if afterRevoke.Code != http.StatusCreated {
+		t.Fatalf("claim after revoke status=%d want 201 body=%s", afterRevoke.Code, afterRevoke.Body.String())
+	}
+}
+
+func TestPairing_revokeAndRejoinNeverHitsDeviceCap(t *testing.T) {
+	srv, _ := pairingServer(t)
+	phoneToken, _, _ := pairDevice(t, srv, "phone")
+	for i := 0; i < 20; i++ {
+		webID := claimOnChain(t, srv, phoneToken, "web")
+		rev := doJSON(t, srv, http.MethodDelete, "/v1/devices/"+webID, "", "Bearer "+phoneToken, "")
+		if rev.Code != http.StatusNoContent {
+			t.Fatalf("iteration %d revoke status=%d", i, rev.Code)
+		}
+	}
+}
+
 func TestPairing_claimRateLimit(t *testing.T) {
 	srv, _ := pairingServer(t)
 	ip := "198.51.100.9:4444"

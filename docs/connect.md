@@ -28,7 +28,7 @@ You are pairing three things onto **one chain**. A share only opens on laptops t
 
 | You see | Cause | Fix |
 |---|---|---|
-| `http 409: already used` | That code was already claimed (phone scan spends it on old API) or 8 devices on the chain | **Add a phone or laptop** for a fresh code. `run` does nothing until `pair` prints `paired device_id=…` |
+| `http 409: device limit reached` | Eight devices are already paired on this chain (revoked devices do not count) | On the dashboard, **Unpair** a device you no longer use, then pair again |
 | Phone pairs, Mac never opens the link | Laptop was not on this chain yet, or agent is still on `127.0.0.1` | Pair the agent with the dashboard QR, `run`, **share again** |
 | Scan does nothing useful | You only scanned and did not tap Pair | Tap **Pair as phone** (or Scan again — it auto-pairs when the QR has the site URL) |
 | Dashboard History empty | Phone is on a different chain than the site | Start on the **website**, then Pair the phone to **that** QR |

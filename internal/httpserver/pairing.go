@@ -17,6 +17,7 @@ const (
 	pairingBodyMax = 4096
 	codeAlphabet   = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 	codeLen        = 8
+	maxLiveDevices = 8
 )
 
 type createPairingBody struct {
@@ -114,12 +115,14 @@ func (s *Server) claimPairing(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var deviceN int
-	if err := tx.QueryRow(r.Context(), `SELECT count(*) FROM devices WHERE user_id = $1`, userID).Scan(&deviceN); err != nil {
+	if err := tx.QueryRow(r.Context(),
+		`SELECT count(*) FROM devices WHERE user_id = $1 AND revoked_at IS NULL`, userID,
+	).Scan(&deviceN); err != nil {
 		writeErr(w, http.StatusInternalServerError, "internal")
 		return
 	}
-	if deviceN >= 8 {
-		s.rejectClaim(w, r, http.StatusConflict, "already used")
+	if deviceN >= maxLiveDevices {
+		s.rejectClaim(w, r, http.StatusConflict, "device limit reached: remove a device first")
 		return
 	}
 	_ = usedAt

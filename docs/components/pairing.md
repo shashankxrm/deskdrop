@@ -7,13 +7,14 @@ Bootstrap creates a user and a short-lived code. Claim returns a device token on
 - One pairing chain = one user. No email, no development bearer.
 - Codes and tokens stored as HMAC-SHA256, never plaintext.
 - Failed claims are rate-limited per IP so codes cannot be guessed quickly.
+- At most **eight live devices** per user (`revoked_at IS NULL`). Unpairing frees a slot; revoked rows are not counted toward the cap.
 
 ## Failure modes
 
 | Claim | Status |
 |---|---|
 | Unknown code | 404 (counts toward 429) |
-| Already used | 409 |
+| Eight live devices on the chain | 409 `device limit reached: remove a device first` |
 | Expired (~3 min) | 410 |
 | 6th failed claim / IP / minute | 429 |
 | 6th pairing **create** / IP / minute (token bucket, B6) | 429 |
