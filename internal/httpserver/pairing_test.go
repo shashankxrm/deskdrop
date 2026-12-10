@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -260,9 +261,9 @@ func TestPairing_webOmitsTokenSetsCookie(t *testing.T) {
 	}
 }
 
-func claimOnChain(t *testing.T, srv http.Handler, authToken, typ string) (deviceID string) {
+func claimOnChain(t *testing.T, srv http.Handler, authToken, typ, pairingCreateAddr string) (deviceID string) {
 	t.Helper()
-	cre := doJSON(t, srv, http.MethodPost, "/v1/pairings", "", "Bearer "+authToken, "")
+	cre := doJSON(t, srv, http.MethodPost, "/v1/pairings", pairingCreateAddr, "Bearer "+authToken, "")
 	if cre.Code != http.StatusCreated {
 		t.Fatalf("create status=%d body=%s", cre.Code, cre.Body.String())
 	}
@@ -291,19 +292,23 @@ func TestPairing_liveDeviceCap(t *testing.T) {
 	token, firstID, _ := pairDevice(t, srv, "phone")
 	deviceIDs := []string{firstID}
 	types := []string{"laptop", "web", "phone", "laptop", "web", "phone", "laptop"}
-	for _, typ := range types {
-		deviceIDs = append(deviceIDs, claimOnChain(t, srv, token, typ))
+	for i, typ := range types {
+		addr := fmt.Sprintf("198.51.100.%d:9", 10+i)
+		deviceIDs = append(deviceIDs, claimOnChain(t, srv, token, typ, addr))
 	}
 	if len(deviceIDs) != maxLiveDevices {
 		t.Fatalf("setup: live devices=%d want %d", len(deviceIDs), maxLiveDevices)
 	}
 
-	cre := doJSON(t, srv, http.MethodPost, "/v1/pairings", "", "Bearer "+token, "")
+	cre := doJSON(t, srv, http.MethodPost, "/v1/pairings", "198.51.100.99:9", "Bearer "+token, "")
 	var c struct {
 		Code string `json:"code"`
 	}
 	if err := json.Unmarshal(cre.Body.Bytes(), &c); err != nil {
 		t.Fatal(err)
+	}
+	if cre.Code != http.StatusCreated {
+		t.Fatalf("invite create status=%d body=%s", cre.Code, cre.Body.String())
 	}
 	ninth := doJSON(t, srv, http.MethodPost, "/v1/pairings/claim", "", "",
 		`{"code":"`+c.Code+`","type":"laptop"}`)
@@ -329,7 +334,8 @@ func TestPairing_revokeAndRejoinNeverHitsDeviceCap(t *testing.T) {
 	srv, _ := pairingServer(t)
 	phoneToken, _, _ := pairDevice(t, srv, "phone")
 	for i := 0; i < 20; i++ {
-		webID := claimOnChain(t, srv, phoneToken, "web")
+		addr := fmt.Sprintf("203.0.113.%d:9", i+1)
+		webID := claimOnChain(t, srv, phoneToken, "web", addr)
 		rev := doJSON(t, srv, http.MethodDelete, "/v1/devices/"+webID, "", "Bearer "+phoneToken, "")
 		if rev.Code != http.StatusNoContent {
 			t.Fatalf("iteration %d revoke status=%d", i, rev.Code)
