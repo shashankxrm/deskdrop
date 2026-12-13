@@ -42,7 +42,8 @@ func (s *Server) purgeDelivered(ctx context.Context) error {
 		 WHERE l.created_at < $1
 		   AND NOT EXISTS (
 		     SELECT 1 FROM link_deliveries d
-		     WHERE d.link_id = l.id AND d.acked_at IS NULL
+		     JOIN devices dev ON dev.id = d.device_id
+		     WHERE d.link_id = l.id AND d.acked_at IS NULL AND dev.revoked_at IS NULL
 		   )`,
 		cutoff,
 	)

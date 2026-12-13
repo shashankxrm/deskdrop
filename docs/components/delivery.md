@@ -41,7 +41,7 @@ Share writes one `links` row and fans out `link_deliveries` to **currently paire
 | History next page | `next_cursor` omitted on the last page |
 | Bad `created_by` | 400 |
 
-Each history link includes `created_by` (`id`, `name`, `type` when known) and `deliveries` (`device_id`, `name`, `type`, `acked_at` when opened on that laptop). Empty `deliveries` means no laptop was paired at share time.
+Each history link includes `created_by` (`id`, `name`, `type` when known) and `deliveries` (`device_id`, `name`, `type`, `acked_at` when opened, `removed` when that device was unpaired). Empty `deliveries` means no laptop was paired at share time. Unacked deliveries on revoked laptops are terminal (not “waiting”); retention ignores them when deciding purge ([ADR 0011](../adr/0011-revoked-deliveries-terminal.md)).
 
 ## Verify or demo
 

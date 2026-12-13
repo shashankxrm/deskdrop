@@ -12,6 +12,7 @@ export type HistoryDelivery = {
   name: string;
   type: string;
   acked_at?: string;
+  removed?: boolean;
 };
 
 export type HistorySender = {

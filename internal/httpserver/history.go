@@ -33,6 +33,7 @@ type historyDeliveryRow struct {
 	name     string
 	typ      string
 	acked    *time.Time
+	removed  bool
 }
 
 func (s *Server) listHistory(w http.ResponseWriter, r *http.Request) {
@@ -189,7 +190,7 @@ func (s *Server) historyDeliveries(r *http.Request, linkIDs []uuid.UUID) (map[uu
 		return out, nil
 	}
 	rows, err := s.pool.Query(r.Context(),
-		`SELECT ld.link_id, ld.device_id, d.name, d.type, ld.acked_at
+		`SELECT ld.link_id, ld.device_id, d.name, d.type, ld.acked_at, (d.revoked_at IS NOT NULL)
 		 FROM link_deliveries ld
 		 JOIN devices d ON d.id = ld.device_id
 		 WHERE ld.link_id = ANY($1)
@@ -202,7 +203,7 @@ func (s *Server) historyDeliveries(r *http.Request, linkIDs []uuid.UUID) (map[uu
 	defer rows.Close()
 	for rows.Next() {
 		var row historyDeliveryRow
-		if err := rows.Scan(&row.linkID, &row.deviceID, &row.name, &row.typ, &row.acked); err != nil {
+		if err := rows.Scan(&row.linkID, &row.deviceID, &row.name, &row.typ, &row.acked, &row.removed); err != nil {
 			return nil, err
 		}
 		out[row.linkID] = append(out[row.linkID], row)
@@ -223,6 +224,9 @@ func deliveryPayload(rows []historyDeliveryRow) []map[string]any {
 		}
 		if row.acked != nil {
 			m["acked_at"] = row.acked.UTC().Format(time.RFC3339)
+		}
+		if row.removed {
+			m["removed"] = true
 		}
 		out = append(out, m)
 	}

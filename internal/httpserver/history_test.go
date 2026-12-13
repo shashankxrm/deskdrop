@@ -235,6 +235,71 @@ func TestAccount_deleteLeavesZeroRows(t *testing.T) {
 	}
 }
 
+func TestHistory_revokedLaptopDeliveryRemoved(t *testing.T) {
+	srv, _ := pairingServer(t)
+	phone, _, _ := pairDevice(t, srv, "phone")
+	laptopTok, laptopID := pairExtra(t, srv, phone, "laptop")
+
+	share := doShare(t, srv, phone, "rev-pend", `{"url":"https://example.com/rev"}`)
+	if share.Code != http.StatusCreated {
+		t.Fatalf("share status=%d", share.Code)
+	}
+	rev := doJSON(t, srv, http.MethodDelete, "/v1/devices/"+laptopID, "", "Bearer "+phone, "")
+	if rev.Code != http.StatusNoContent {
+		t.Fatalf("revoke status=%d", rev.Code)
+	}
+	_ = laptopTok
+
+	list := doJSON(t, srv, http.MethodGet, "/v1/links?limit=1", "", "Bearer "+phone, "")
+	var wrap struct {
+		Links []map[string]any `json:"links"`
+	}
+	_ = json.Unmarshal(list.Body.Bytes(), &wrap)
+	if len(wrap.Links) != 1 {
+		t.Fatalf("links %#v", wrap.Links)
+	}
+	del, ok := wrap.Links[0]["deliveries"].([]any)
+	if !ok || len(del) != 1 {
+		t.Fatalf("deliveries %#v", wrap.Links[0]["deliveries"])
+	}
+	d0 := del[0].(map[string]any)
+	if d0["removed"] != true || d0["acked_at"] != nil {
+		t.Fatalf("delivery %#v", d0)
+	}
+}
+
+func TestRetention_purgesOldLinkOnlyRevokedUnacked(t *testing.T) {
+	srv, pool := pairingServer(t)
+	phone, _, _ := pairDevice(t, srv, "phone")
+	_, laptopID := pairExtra(t, srv, phone, "laptop")
+
+	old := doShare(t, srv, phone, "rev-old", `{"url":"https://example.com/rev-old"}`)
+	var body struct {
+		ID string `json:"id"`
+	}
+	_ = json.Unmarshal(old.Body.Bytes(), &body)
+
+	rev := doJSON(t, srv, http.MethodDelete, "/v1/devices/"+laptopID, "", "Bearer "+phone, "")
+	if rev.Code != http.StatusNoContent {
+		t.Fatalf("revoke status=%d", rev.Code)
+	}
+
+	oldTs := time.Now().UTC().Add(-31 * 24 * time.Hour)
+	if _, err := pool.Exec(t.Context(), `UPDATE links SET created_at = $1 WHERE id = $2`, oldTs, body.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := srv.purgeDelivered(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	var n int
+	if err := pool.QueryRow(t.Context(), `SELECT count(*) FROM links WHERE id = $1`, body.ID).Scan(&n); err != nil {
+		t.Fatal(err)
+	}
+	if n != 0 {
+		t.Fatal("old link with only revoked unacked delivery should be purged")
+	}
+}
+
 func TestRetention_purgesStampedOldDelivered(t *testing.T) {
 	srv, pool := pairingServer(t)
 	phone, _, _ := pairDevice(t, srv, "phone")

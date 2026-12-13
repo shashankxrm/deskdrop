@@ -38,4 +38,22 @@ describe("deliveryStatus", () => {
     ).toBe("Opened on Mac");
     expect(deliveryStatus([{ name: "Mac", type: "laptop" }])).toBe("Waiting on Mac");
   });
+
+  it("treats revoked unacked laptops as removed, not waiting", () => {
+    expect(deliveryStatus([{ name: "MacBook", type: "laptop", removed: true }])).toBe(
+      "Not delivered (MacBook removed)",
+    );
+    expect(
+      deliveryStatus([
+        { name: "A", type: "laptop", removed: true },
+        { name: "B", type: "laptop", removed: true },
+      ]),
+    ).toBe("Not delivered (2 Macs removed)");
+    expect(
+      deliveryStatus([
+        { name: "Mac", type: "laptop", acked_at: "2026-01-01T00:00:00Z" },
+        { name: "Old", type: "laptop", removed: true },
+      ]),
+    ).toBe("Opened on Mac");
+  });
 });

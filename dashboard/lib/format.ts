@@ -39,26 +39,38 @@ export type DeliveryLike = {
   name: string;
   type: string;
   acked_at?: string;
+  removed?: boolean;
 };
+
+function notDeliveredRemoved(rows: DeliveryLike[]): string {
+  if (rows.length === 1) {
+    return `Not delivered (${deviceLabel(rows[0].name, rows[0].type)} removed)`;
+  }
+  return `Not delivered (${rows.length} Macs removed)`;
+}
 
 export function deliveryStatus(deliveries: DeliveryLike[] | undefined): string {
   const rows = deliveries ?? [];
   if (rows.length === 0) return "No laptop was paired when shared";
-  const pending = rows.filter((d) => !d.acked_at);
   const acked = rows.filter((d) => d.acked_at);
-  if (pending.length === 0) {
+  const pendingLive = rows.filter((d) => !d.acked_at && !d.removed);
+  const pendingRemoved = rows.filter((d) => !d.acked_at && d.removed);
+  if (pendingLive.length === 0 && acked.length === 0 && pendingRemoved.length > 0) {
+    return notDeliveredRemoved(pendingRemoved);
+  }
+  if (pendingLive.length === 0 && acked.length > 0) {
     if (acked.length === 1) {
       return `Opened on ${deviceLabel(acked[0].name, acked[0].type)}`;
     }
     return `Opened on ${acked.length} laptops`;
   }
   if (acked.length === 0) {
-    if (pending.length === 1) {
-      return `Waiting on ${deviceLabel(pending[0].name, pending[0].type)}`;
+    if (pendingLive.length === 1) {
+      return `Waiting on ${deviceLabel(pendingLive[0].name, pendingLive[0].type)}`;
     }
-    return `Waiting on ${pending.length} laptops`;
+    return `Waiting on ${pendingLive.length} laptops`;
   }
-  const names = pending.map((d) => deviceLabel(d.name, d.type)).join(", ");
+  const names = pendingLive.map((d) => deviceLabel(d.name, d.type)).join(", ");
   return `Opened on ${acked.length}; waiting on ${names}`;
 }
 

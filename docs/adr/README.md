@@ -11,3 +11,4 @@ Architecture decision records land in this directory in the same step as the dec
 - [0007-pull-vs-push.md](0007-pull-vs-push.md) — B7 (C3 is the poll client).
 - [0008-compose-to-k3s.md](0008-compose-to-k3s.md) — D4.
 - [0010-share-delivery-count.md](0010-share-delivery-count.md) — share response `deliveries` (roadmap A2).
+- [0011-revoked-deliveries-terminal.md](0011-revoked-deliveries-terminal.md) — history `removed`, retention (roadmap A3).
