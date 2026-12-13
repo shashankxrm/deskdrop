@@ -12,7 +12,7 @@ Share writes one `links` row and fans out `link_deliveries` to **currently paire
 
 | Method | Path | Who |
 |---|---|---|
-| POST | `/v1/links` | any authed device; `Idempotency-Key` required; body `{url, title?}` (`userId` ignored) |
+| POST | `/v1/links` | any authed device; `Idempotency-Key` required; body `{url, title?}` (`userId` ignored). Response: `{id, url, title?, deliveries}` — `deliveries` is how many laptop delivery rows were created at share time (0 if no laptop was paired). Replays return the same count. See [ADR 0010](../adr/0010-share-delivery-count.md). |
 | GET | `/v1/links` | any authed device; `limit` (1–100, default 20), `cursor`, optional `created_by` (sender device UUID) |
 | GET | `/v1/links/pending` | **laptop** only |
 | POST | `/v1/links/{id}/ack` | **laptop** that has a delivery row |
@@ -57,9 +57,9 @@ curl -sS -D - http://127.0.0.1:8080/v1/links \
   -H "Idempotency-Key: demo-1" \
   -H 'Content-Type: application/json' \
   -d '{"url":"https://example.com/from-phone","title":"demo","userId":"ignored"}'
-# HTTP 201, JSON id + url + title
+# HTTP 201, JSON id + url + title + deliveries (0 with no laptop on the chain)
 
-# Same key: 200, same id, still one row.
+# Same key: 200, same id, same deliveries, still one row.
 curl -sS -D - http://127.0.0.1:8080/v1/links \
   -H "Authorization: Bearer $PHONE" \
   -H "Idempotency-Key: demo-1" \

@@ -92,17 +92,25 @@ func (s *Server) shareLink(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	var deliveries int
 	if created {
-		if _, err := tx.Exec(r.Context(),
+		tag, err := tx.Exec(r.Context(),
 			`INSERT INTO link_deliveries (link_id, device_id)
 			 SELECT $1, id FROM devices
 			 WHERE user_id = $2 AND type = 'laptop' AND revoked_at IS NULL
 			 ON CONFLICT DO NOTHING`,
 			linkID, d.UserID,
-		); err != nil {
+		)
+		if err != nil {
 			writeErr(w, http.StatusInternalServerError, "internal")
 			return
 		}
+		deliveries = int(tag.RowsAffected())
+	} else if err := tx.QueryRow(r.Context(),
+		`SELECT count(*) FROM link_deliveries WHERE link_id = $1`, linkID,
+	).Scan(&deliveries); err != nil {
+		writeErr(w, http.StatusInternalServerError, "internal")
+		return
 	}
 	if err := tx.Commit(r.Context()); err != nil {
 		writeErr(w, http.StatusInternalServerError, "internal")
@@ -114,7 +122,11 @@ func (s *Server) shareLink(w http.ResponseWriter, r *http.Request) {
 		s.shares.Inc()
 		status = http.StatusCreated
 	}
-	resp := map[string]any{"id": linkID.String(), "url": storedURL}
+	resp := map[string]any{
+		"id":         linkID.String(),
+		"url":        storedURL,
+		"deliveries": deliveries,
+	}
 	if storedTitle != nil && *storedTitle != "" {
 		resp["title"] = *storedTitle
 	}

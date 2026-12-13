@@ -103,14 +103,15 @@ func TestShare_idempotentReplayAndFanout(t *testing.T) {
 		t.Fatalf("share status=%d body=%s", first.Code, first.Body.String())
 	}
 	var created struct {
-		ID    string `json:"id"`
-		URL   string `json:"url"`
-		Title string `json:"title"`
+		ID         string `json:"id"`
+		URL        string `json:"url"`
+		Title      string `json:"title"`
+		Deliveries int    `json:"deliveries"`
 	}
 	if err := json.Unmarshal(first.Body.Bytes(), &created); err != nil {
 		t.Fatal(err)
 	}
-	if created.ID == "" || created.Title != "Story" {
+	if created.ID == "" || created.Title != "Story" || created.Deliveries != 2 {
 		t.Fatalf("share body %#v", created)
 	}
 
@@ -119,12 +120,13 @@ func TestShare_idempotentReplayAndFanout(t *testing.T) {
 		t.Fatalf("replay status=%d body=%s", replay.Code, replay.Body.String())
 	}
 	var again struct {
-		ID    string `json:"id"`
-		URL   string `json:"url"`
-		Title string `json:"title"`
+		ID         string `json:"id"`
+		URL        string `json:"url"`
+		Title      string `json:"title"`
+		Deliveries int    `json:"deliveries"`
 	}
 	_ = json.Unmarshal(replay.Body.Bytes(), &again)
-	if again.ID != created.ID || again.URL != created.URL || again.Title != "Story" {
+	if again.ID != created.ID || again.URL != created.URL || again.Title != "Story" || again.Deliveries != 2 {
 		t.Fatalf("replay mutated link: %#v vs %#v", again, created)
 	}
 
@@ -203,6 +205,24 @@ func TestShare_idempotentReplayAndFanout(t *testing.T) {
 	}
 	if !strings.Contains(m, "deskdrop_shares_total 1") {
 		t.Fatalf("replay counted as a share:\n%s", m)
+	}
+}
+
+func TestShare_deliveryCountNoLaptop(t *testing.T) {
+	srv, _ := pairingServer(t)
+	phone, _, _ := pairDevice(t, srv, "phone")
+	rec := doShare(t, srv, phone, "no-laptop", `{"url":"https://example.com/alone"}`)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("share status=%d body=%s", rec.Code, rec.Body.String())
+	}
+	var body struct {
+		Deliveries int `json:"deliveries"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	if body.Deliveries != 0 {
+		t.Fatalf("deliveries=%d want 0 body=%s", body.Deliveries, rec.Body.String())
 	}
 }
 

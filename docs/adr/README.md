@@ -10,3 +10,4 @@ Architecture decision records land in this directory in the same step as the dec
 - [0006-per-pod-rate-limit.md](0006-per-pod-rate-limit.md) — B6.
 - [0007-pull-vs-push.md](0007-pull-vs-push.md) — B7 (C3 is the poll client).
 - [0008-compose-to-k3s.md](0008-compose-to-k3s.md) — D4.
+- [0010-share-delivery-count.md](0010-share-delivery-count.md) — share response `deliveries` (roadmap A2).
