@@ -13,6 +13,7 @@ describe("PairPanel", () => {
   it("prioritizes connecting an existing chain", () => {
     render(<PairPanel onStart={() => {}} onJoin={() => {}} />);
     expect(screen.getByRole("heading", { name: /connect this browser/i })).toBeInTheDocument();
+    expect(screen.getByText(/where to get the code/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^connect$/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /start a new pairing/i })).toBeInTheDocument();
   });

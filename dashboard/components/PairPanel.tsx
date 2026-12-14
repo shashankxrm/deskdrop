@@ -37,11 +37,24 @@ export function PairPanel({ busy, error, onStart, onJoin }: Props) {
             </div>
           ) : null}
           <h2 className="font-display text-xl font-medium tracking-tight text-ink">Connect this browser</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted">
-            Add this tab to a chain you already use on your phone or Mac. Get a fresh code from{" "}
-            <strong className="font-normal text-ink">Add a device</strong> in the Android app or{" "}
-            <code className="font-mono text-xs text-ink">deskdrop-agent invite</code> on the Mac.
+          <p className="mt-2 text-sm text-muted">
+            The site does not store your code — create a new one on a device that is already paired, then paste it
+            below. It lasts about 3 minutes.
           </p>
+          <div className="mt-4 rounded-md border border-line bg-bg/60 px-4 py-3 text-sm text-muted">
+            <p className="font-medium text-ink">Where to get the code</p>
+            <ul className="mt-2 list-none space-y-3">
+              <li>
+                <span className="text-ink">Phone</span> — open deskdrop → tap{" "}
+                <strong className="font-normal text-ink">Add a device</strong> → copy{" "}
+                <span className="font-mono text-xs text-ink">ABCD-EFGH</span> from the screen.
+              </li>
+              <li>
+                <span className="text-ink">Mac</span> — in Terminal, run{" "}
+                <code className="font-mono text-xs text-ink">deskdrop-agent invite</code> and copy the line it prints.
+              </li>
+            </ul>
+          </div>
           <form
             className="mt-5 flex flex-col gap-3"
             onSubmit={(e) => {
