@@ -9,6 +9,7 @@ The phone is a `phone` device. C1 claims a pairing code and stores the token in 
 - Claim and share retries use **full jitter** backoff on 429/5xx/IO. 404/409/410/4xx do not retry.
 - QR payload is `https://host/connect?code=ABCD-EFGH` (fills API URL + code). Older `deskdrop:https://host|CODE` still parses. Scan auto-claims. Pair stays enabled so you can switch chains without Forget.
 - **Forget this device** calls `DELETE /v1/devices/{id}` with the stored token, then clears EncryptedSharedPreferences. Network failure leaves the token so you can retry.
+- **Add a device** (`POST /v1/pairings` with the phone token) shows a QR and code for ~3 minutes so another browser or laptop can **Join** the same chain.
 - YouTube and similar apps put a URL (sometimes with a title) in `EXTRA_TEXT` / `EXTRA_SUBJECT`. Non-http(s) is rejected in-app.
 - One UUID `Idempotency-Key` per share tap (kept across rotation). HTTP retries reuse that key so a retried intent does not insert a second `links` row.
 

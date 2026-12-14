@@ -9,6 +9,14 @@
     <string name="paste">Paste</string>
     <string name="scan_qr">Scan QR</string>
     <string name="pair">Pair as phone</string>
+    <string name="add_device">Add a device</string>
+    <string name="add_device_title">Invite another device</string>
+    <string name="add_device_hint">On a computer, open the deskdrop site home page, paste this code under Join (do not tap Start a new pairing).</string>
+    <string name="add_device_qr_content">QR code to join this pairing</string>
+    <string name="add_device_loading">Creating invite…</string>
+    <string name="add_device_failed">Could not create invite (HTTP %1$d): %2$s</string>
+    <string name="add_device_expires">Expires in %1$s</string>
+    <string name="add_device_expired">Code expired — close and tap Add a device again.</string>
     <string name="unpair">Forget this device</string>
     <string name="unpairing">Revoking this phone on the server…</string>
     <string name="unpaired">Forgotten. Pair again with a new QR.</string>

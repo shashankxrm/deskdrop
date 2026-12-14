@@ -90,6 +90,10 @@ export function InviteQR({ code, origin = "", expiresAt, onNewCode, busyNewCode 
                 Phone: scan this QR, then <strong className="text-ink">Pair as phone</strong>.
               </li>
               <li>Mac: pair with the same code, then run the agent.</li>
+              <li>
+                Another browser: open the home page, paste this code under <strong className="text-ink">Join</strong>{" "}
+                (not Start a new pairing).
+              </li>
             </ol>
           ) : null}
           <details className="mt-3 text-sm text-muted">

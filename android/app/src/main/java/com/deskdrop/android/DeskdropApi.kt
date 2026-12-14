@@ -18,6 +18,13 @@ data class ShareResult(
     val error: String?,
 ) { val ok: Boolean get() = status == 201 || status == 200 }
 
+data class PairingCreateResult(
+    val status: Int,
+    val code: String?,
+    val expiresAt: String?,
+    val error: String?,
+)
+
 open class DeskdropApi(
     private val connectMs: Int = 8_000,
     private val readMs: Int = 15_000,
@@ -43,6 +50,34 @@ open class DeskdropApi(
                 status = status,
                 token = JsonStrings.string(raw, "token"),
                 deviceId = JsonStrings.string(raw, "device_id"),
+                error = JsonStrings.string(raw, "error"),
+            )
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    open fun createPairing(baseUrl: String, token: String): PairingCreateResult {
+        val root = baseUrl.trim().trimEnd('/')
+        val uri = URI.create("$root/v1/pairings")
+        val conn = (uri.toURL().openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            connectTimeout = connectMs
+            readTimeout = readMs
+            doOutput = true
+            setRequestProperty("Content-Type", "application/json")
+            setRequestProperty("Accept", "application/json")
+            setRequestProperty("Authorization", "Bearer $token")
+        }
+        try {
+            conn.outputStream.use { it.write("{}".toByteArray(StandardCharsets.UTF_8)) }
+            val status = conn.responseCode
+            val raw = (if (status in 200..299) conn.inputStream else conn.errorStream)
+                ?.bufferedReader(StandardCharsets.UTF_8)?.readText().orEmpty()
+            return PairingCreateResult(
+                status = status,
+                code = JsonStrings.string(raw, "code"),
+                expiresAt = JsonStrings.string(raw, "expires_at"),
                 error = JsonStrings.string(raw, "error"),
             )
         } finally {

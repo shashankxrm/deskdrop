@@ -10,6 +10,12 @@ describe("PairPanel", () => {
     expect(onStart).toHaveBeenCalledTimes(1);
   });
 
+  it("explains joining an existing chain", () => {
+    render(<PairPanel onStart={() => {}} onJoin={() => {}} />);
+    expect(screen.getByText(/already paired on your phone or mac/i)).toBeInTheDocument();
+    expect(screen.getByText(/do not use start a new pairing/i)).toBeInTheDocument();
+  });
+
   it("join stays disabled until the code looks complete", () => {
     const onJoin = vi.fn();
     render(<PairPanel onStart={() => {}} onJoin={onJoin} />);

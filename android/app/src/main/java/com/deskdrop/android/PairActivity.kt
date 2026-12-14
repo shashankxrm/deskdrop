@@ -8,9 +8,13 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import com.google.zxing.BarcodeFormat
+import com.journeyapps.barcodescanner.BarcodeEncoder
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.google.zxing.client.android.Intents
@@ -25,6 +29,7 @@ class PairActivity : AppCompatActivity() {
     private lateinit var status: TextView
     private lateinit var pair: Button
     private lateinit var unpair: Button
+    private lateinit var addDevice: Button
     private lateinit var store: SessionStore
     private val io = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
@@ -55,6 +60,7 @@ class PairActivity : AppCompatActivity() {
         status = findViewById(R.id.status)
         pair = findViewById(R.id.pair)
         unpair = findViewById(R.id.unpair)
+        addDevice = findViewById(R.id.addDevice)
         when {
             store.baseUrl.isNotEmpty() -> apiUrl.setText(store.baseUrl)
             else -> apiUrl.setText(getString(R.string.api_url_default))
@@ -76,6 +82,7 @@ class PairActivity : AppCompatActivity() {
         }
         findViewById<Button>(R.id.sendLink).setOnClickListener { sendFromBox() }
         unpair.setOnClickListener { forgetDevice() }
+        addDevice.setOnClickListener { showAddDevice() }
         renderPaired()
     }
 
@@ -221,9 +228,92 @@ class PairActivity : AppCompatActivity() {
         }
     }
 
+    private fun showAddDevice() {
+        if (!store.isPaired) return
+        addDevice.isEnabled = false
+        status.text = getString(R.string.add_device_loading)
+        io.execute {
+            try {
+                val res = DeskdropApi().createPairing(store.baseUrl, store.token)
+                main.post {
+                    addDevice.isEnabled = true
+                    if (res.status != 201 || res.code.isNullOrBlank()) {
+                        status.text =
+                            getString(R.string.add_device_failed, res.status, res.error.orEmpty())
+                        return@post
+                    }
+                    renderPaired()
+                    openInviteDialog(res.code, res.expiresAt)
+                }
+            } catch (e: IOException) {
+                main.post {
+                    addDevice.isEnabled = true
+                    status.text = "Network error: ${e.message}"
+                }
+            }
+        }
+    }
+
+    private fun openInviteDialog(code: String, expiresAt: String?) {
+        val view = layoutInflater.inflate(R.layout.dialog_invite, null)
+        val qr = view.findViewById<ImageView>(R.id.inviteQr)
+        val codeTv = view.findViewById<TextView>(R.id.inviteCode)
+        val expTv = view.findViewById<TextView>(R.id.inviteExpiry)
+        val payload = InviteLink.connectUrl(store.baseUrl, code)
+        codeTv.text = code
+        try {
+            val bmp = BarcodeEncoder().encodeBitmap(payload, BarcodeFormat.QR_CODE, 512, 512)
+            qr.setImageBitmap(bmp)
+        } catch (_: Exception) {
+            qr.visibility = View.GONE
+        }
+        val dialog =
+            AlertDialog.Builder(this)
+                .setTitle(R.string.add_device_title)
+                .setView(view)
+                .setPositiveButton(android.R.string.ok, null)
+                .create()
+        val tick =
+            object : Runnable {
+                override fun run() {
+                    if (!dialog.isShowing) return
+                    val left = inviteSecondsLeft(expiresAt)
+                    expTv.text =
+                        if (left <= 0) {
+                            getString(R.string.add_device_expired)
+                        } else {
+                            getString(R.string.add_device_expires, formatMmSs(left))
+                        }
+                    if (left > 0) {
+                        main.postDelayed(this, 1000)
+                    }
+                }
+            }
+        dialog.setOnDismissListener { main.removeCallbacks(tick) }
+        dialog.show()
+        tick.run()
+    }
+
+    private fun inviteSecondsLeft(expiresAt: String?): Int {
+        if (expiresAt.isNullOrBlank()) return 0
+        return try {
+            val end = java.time.Instant.parse(expiresAt).toEpochMilli()
+            maxOf(0, ((end - System.currentTimeMillis()) / 1000).toInt())
+        } catch (_: Exception) {
+            0
+        }
+    }
+
+    private fun formatMmSs(sec: Int): String {
+        val m = sec / 60
+        val s = sec % 60
+        return "$m:${s.toString().padStart(2, '0')}"
+    }
+
     private fun renderPaired() {
         val paired = store.isPaired
         unpair.visibility = if (paired) View.VISIBLE else View.GONE
+        addDevice.visibility = if (paired) View.VISIBLE else View.GONE
         findViewById<TextInputLayout>(R.id.shareBox).visibility = if (paired) View.VISIBLE else View.GONE
         findViewById<Button>(R.id.sendLink).visibility = if (paired) View.VISIBLE else View.GONE
         pair.isEnabled = true

@@ -46,7 +46,13 @@ export function PairPanel({ busy, error, onStart, onJoin }: Props) {
             or join
             <span className="h-px flex-1 bg-line" />
           </div>
-          <p className="mb-3 text-sm text-muted">Paste a code from a phone or laptop already on the chain.</p>
+          <p className="mb-3 text-sm text-muted">
+            Already paired on your phone or Mac? Get a fresh code (about 3 minutes) from{" "}
+            <strong className="text-ink">Add a device</strong> on the phone,{" "}
+            <strong className="text-ink">Add a phone or laptop</strong> after signing in here, or{" "}
+            <code className="font-mono text-xs text-ink">deskdrop-agent invite</code> on the Mac. Paste
+            it below — do not use Start a new pairing.
+          </p>
           <form
             className="flex flex-col gap-3"
             onSubmit={(e) => {

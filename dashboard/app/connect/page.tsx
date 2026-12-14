@@ -24,6 +24,25 @@ export default function ConnectPage() {
         <Suspense>
           <CodeFromQR />
         </Suspense>
+        <section className="rounded-lg border border-line bg-surface/60 p-4 text-sm text-muted">
+          <h2 className="font-medium text-ink">Join this browser to an existing chain</h2>
+          <p className="mt-2">
+            Phone or Mac already paired, but this computer is not? On the{" "}
+            <Link href="/" className="text-accent underline-offset-4 hover:underline">
+              home page
+            </Link>
+            , use <strong className="text-ink">Join</strong> with a fresh code from{" "}
+            <strong className="text-ink">Add a device</strong> on the phone,{" "}
+            <strong className="text-ink">Add a phone or laptop</strong> on a signed-in browser, or{" "}
+            <code className="font-mono text-xs text-ink">deskdrop-agent invite</code> on the Mac. Codes
+            last about three minutes.
+          </p>
+          <p className="mt-2">
+            <strong className="text-ink">Start a new pairing</strong> only when you have no devices yet — it
+            creates a separate chain.
+          </p>
+        </section>
+        <h2 className="text-lg font-medium text-ink">First-time setup</h2>
         <ol className="list-decimal space-y-4 pl-5 text-ink marker:text-accent">
           <li>
             On this computer, go to the{" "}
