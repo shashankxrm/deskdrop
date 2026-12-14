@@ -11,7 +11,7 @@
     <string name="pair">Pair as phone</string>
     <string name="add_device">Add a device</string>
     <string name="add_device_title">Invite another device</string>
-    <string name="add_device_hint">On a computer, open the deskdrop site home page, paste this code under Join (do not tap Start a new pairing).</string>
+    <string name="add_device_hint">On a computer, open the deskdrop home page and tap Connect this browser with this code.</string>
     <string name="add_device_qr_content">QR code to join this pairing</string>
     <string name="add_device_loading">Creating invite…</string>
     <string name="add_device_failed">Could not create invite (HTTP %1$d): %2$s</string>

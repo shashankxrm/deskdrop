@@ -91,8 +91,7 @@ export function InviteQR({ code, origin = "", expiresAt, onNewCode, busyNewCode 
               </li>
               <li>Mac: pair with the same code, then run the agent.</li>
               <li>
-                Another browser: open the home page, paste this code under <strong className="text-ink">Join</strong>{" "}
-                (not Start a new pairing).
+                Another browser: home page → <strong className="text-ink">Connect this browser</strong>.
               </li>
             </ol>
           ) : null}

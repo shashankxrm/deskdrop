@@ -21,49 +21,38 @@ export function PairPanel({ busy, error, onStart, onJoin }: Props) {
             A link on your phone. Open on the desk.
           </h1>
           <p className="mt-5 max-w-md text-base leading-relaxed text-muted">
-            Start here on this computer. Scan the QR with the phone, pair the Mac with the same code, then share.
-            No password. One pairing is one person.
+            Pair your phone and Mac once, then share links between them. No account or password.
           </p>
           <p className="mt-3 text-sm text-muted">
             <a href="/connect" className="text-ink underline decoration-line underline-offset-4 hover:text-accent">
-              Full steps
+              Setup guide
             </a>
           </p>
         </div>
 
         <div className="rounded-lg border border-line bg-surface/80 p-6 shadow-[0_24px_80px_rgba(0,0,0,0.35)] backdrop-blur-sm">
-          {error ? <div className="mb-4"><Alert>{error}</Alert></div> : null}
-          <button
-            type="button"
-            disabled={busy}
-            onClick={onStart}
-            className="w-full rounded-md bg-accent px-4 py-3 text-sm font-medium text-bg transition hover:bg-accent-dim disabled:opacity-50"
-          >
-            Start a new pairing
-          </button>
-          <div className="my-5 flex items-center gap-3 text-xs uppercase tracking-[0.16em] text-muted">
-            <span className="h-px flex-1 bg-line" />
-            or join
-            <span className="h-px flex-1 bg-line" />
-          </div>
-          <p className="mb-3 text-sm text-muted">
-            Already paired on your phone or Mac? Get a fresh code (about 3 minutes) from{" "}
-            <strong className="text-ink">Add a device</strong> on the phone,{" "}
-            <strong className="text-ink">Add a phone or laptop</strong> after signing in here, or{" "}
-            <code className="font-mono text-xs text-ink">deskdrop-agent invite</code> on the Mac. Paste
-            it below — do not use Start a new pairing.
+          {error ? (
+            <div className="mb-4">
+              <Alert>{error}</Alert>
+            </div>
+          ) : null}
+          <h2 className="font-display text-xl font-medium tracking-tight text-ink">Connect this browser</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            Add this tab to a chain you already use on your phone or Mac. Get a fresh code from{" "}
+            <strong className="font-normal text-ink">Add a device</strong> in the Android app or{" "}
+            <code className="font-mono text-xs text-ink">deskdrop-agent invite</code> on the Mac.
           </p>
           <form
-            className="flex flex-col gap-3"
+            className="mt-5 flex flex-col gap-3"
             onSubmit={(e) => {
               e.preventDefault();
               if (ready) onJoin(normalizeCode(code));
             }}
           >
             <label className="text-sm text-ink">
-              Pairing code
+              Invite code
               <input
-                aria-label="Pairing code"
+                aria-label="Invite code"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 autoComplete="off"
@@ -75,11 +64,22 @@ export function PairPanel({ busy, error, onStart, onJoin }: Props) {
             <button
               type="submit"
               disabled={busy || !ready}
-              className="rounded-md border border-line px-4 py-2.5 text-sm text-ink transition hover:border-accent hover:text-accent disabled:opacity-40"
+              className="w-full rounded-md bg-accent px-4 py-3 text-sm font-medium text-bg transition hover:bg-accent-dim disabled:opacity-40"
             >
-              Join
+              Connect
             </button>
           </form>
+          <p className="mt-6 border-t border-line pt-5 text-center text-sm text-muted">
+            Setting up DeskDrop for the first time?{" "}
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onStart}
+              className="text-ink underline decoration-line underline-offset-4 transition hover:text-accent disabled:opacity-50"
+            >
+              Start a new pairing
+            </button>
+          </p>
         </div>
       </div>
     </main>

@@ -4,12 +4,9 @@ Public beta: **https://deskdrop.duckdns.org** (start here; README install: [../R
 
 You are pairing three things onto **one chain**. A share only opens on laptops that were already paired **before** you sent the link.
 
-## Already paired on phone or Mac, but not this browser?
+## Connect this browser (phone or Mac already paired)
 
-Do **not** tap **Start a new pairing** on the site — that creates a new chain.
-
-1. Mint a fresh code (~3 min) from **Add a device** on the phone, **Add a phone or laptop** on a signed-in browser, or `deskdrop-agent invite` on the Mac.
-2. On this computer, open the home page, paste the code under **Join**.
+On the home page, use **Connect this browser** with a fresh code (~3 min) from **Add a device** on the phone, **Add a phone or laptop** when signed in elsewhere, or `deskdrop-agent invite` on the Mac. Use **Start a new pairing** only for a brand-new chain.
 
 ## Happy path (about one minute)
 

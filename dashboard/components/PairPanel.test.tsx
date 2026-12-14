@@ -10,20 +10,21 @@ describe("PairPanel", () => {
     expect(onStart).toHaveBeenCalledTimes(1);
   });
 
-  it("explains joining an existing chain", () => {
+  it("prioritizes connecting an existing chain", () => {
     render(<PairPanel onStart={() => {}} onJoin={() => {}} />);
-    expect(screen.getByText(/already paired on your phone or mac/i)).toBeInTheDocument();
-    expect(screen.getByText(/do not use start a new pairing/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /connect this browser/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^connect$/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /start a new pairing/i })).toBeInTheDocument();
   });
 
-  it("join stays disabled until the code looks complete", () => {
+  it("connect stays disabled until the code looks complete", () => {
     const onJoin = vi.fn();
     render(<PairPanel onStart={() => {}} onJoin={onJoin} />);
-    const join = screen.getByRole("button", { name: /^join$/i });
-    expect(join).toBeDisabled();
-    fireEvent.change(screen.getByLabelText(/pairing code/i), { target: { value: "abcd-efgh" } });
-    expect(join).toBeEnabled();
-    fireEvent.click(join);
+    const connect = screen.getByRole("button", { name: /^connect$/i });
+    expect(connect).toBeDisabled();
+    fireEvent.change(screen.getByLabelText(/invite code/i), { target: { value: "abcd-efgh" } });
+    expect(connect).toBeEnabled();
+    fireEvent.click(connect);
     expect(onJoin).toHaveBeenCalledWith("ABCD-EFGH");
   });
 });
